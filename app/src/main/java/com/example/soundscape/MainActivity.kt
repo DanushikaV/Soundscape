@@ -1,3 +1,4 @@
+
 package com.example.soundscape
 
 import android.os.Bundle
@@ -5,59 +6,84 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.PlaylistPlay
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.ColorLens
-import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.ExitToApp
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.soundscape.ui.theme.SoundscapeTheme
 
+// UN:LOGICAL-inspired blue visual novel palette
+private var Ink by mutableStateOf(Color(0xFF17283D))
+private var Wine by mutableStateOf(Color(0xFF315C85))
+private var DeepWine by mutableStateOf(Color(0xFF172F4D))
+private var Rose by mutableStateOf(Color(0xFF6E9FCB))
+private var PaleRose by mutableStateOf(Color(0xFFD6E7F5))
+private var Parchment by mutableStateOf(Color(0xFFEAF2FA))
+private var Paper by mutableStateOf(Color(0xFFF7FAFE))
+private var Gold by mutableStateOf(Color(0xFFB7CDE3))
+private var Muted by mutableStateOf(Color(0xFF788FA8))
+private var Line by mutableStateOf(Color(0xFFC6D7E8))
+private var White by mutableStateOf(Color(0xFFFFFFFF))
 
-// ==========================
-// Colors
-// ==========================
+var isDarkMode by mutableStateOf(false)
+    private set
 
-val BackgroundColor = Color(0xFFF9F7FF)
-val PurpleColor = Color(0xFF8B7FA8)
-val LightPurple = Color(0xFFE9E1F5)
-val PinkColor = Color(0xFFE88BA5)
-val DarkText = Color(0xFF302B3D)
-val GrayText = Color(0xFF81798D)
-
-
-// ==========================
-// Song Data
-// ==========================
+fun updateThemeMode(dark: Boolean) {
+    isDarkMode = dark
+    if (dark) {
+        Ink = Color(0xFFF7FAFE)
+        Wine = Color(0xFFB7CDE3)
+        DeepWine = Color(0xFFEAF2FA)
+        Rose = Color(0xFF6E9FCB)
+        PaleRose = Color(0xFF172F4D)
+        Parchment = Color(0xFF0B111A)
+        Paper = Color(0xFF131D2B)
+        Gold = Color(0xFF315C85)
+        Muted = Color(0xFF788FA8)
+        Line = Color(0xFF2A3F54)
+        White = Color(0xFF0B111A)
+    } else {
+        Ink = Color(0xFF17283D)
+        Wine = Color(0xFF315C85)
+        DeepWine = Color(0xFF172F4D)
+        Rose = Color(0xFF6E9FCB)
+        PaleRose = Color(0xFFD6E7F5)
+        Parchment = Color(0xFFEAF2FA)
+        Paper = Color(0xFFF7FAFE)
+        Gold = Color(0xFFB7CDE3)
+        Muted = Color(0xFF788FA8)
+        Line = Color(0xFFC6D7E8)
+        White = Color(0xFFFFFFFF)
+    }
+}
 
 data class Song(
     val title: String,
@@ -66,904 +92,595 @@ data class Song(
     val favorite: Boolean = false
 )
 
-
-// ==========================
-// Main Activity
-// ==========================
-
 class MainActivity : ComponentActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
-        setContent {
-            SoundscapeTheme {
-                SoundscapeApp()
-            }
-        }
+        setContent { SoundscapeTheme { SoundscapeApp() } }
     }
 }
-
-
-// ==========================
-// Main App
-// ==========================
 
 @Composable
 fun SoundscapeApp() {
-
-    var currentScreen by remember {
-        mutableStateOf("Home")
-    }
-
+    var currentScreen by remember { mutableStateOf("Home") }
     var songs by remember {
         mutableStateOf(
             listOf(
-                Song(
-                    title = "Afterglow",
-                    artist = "Taylor Swift",
-                    album = "Midnight Dreams",
-                    favorite = true
-                ),
-                Song(
-                    title = "Golden Hour",
-                    artist = "JVKE",
-                    album = "This Is What ____ Feels Like"
-                ),
-                Song(
-                    title = "One Thing",
-                    artist = "One Direction",
-                    album = "Up All Night"
-                ),
-                Song(
-                    title = "Super Shy",
-                    artist = "NewJeans",
-                    album = "Get Up",
-                    favorite = true
-                ),
-                Song(
-                    title = "As It Was",
-                    artist = "Harry Styles",
-                    album = "Harry's House"
-                ),
-                Song(
-                    title = "Perfect Night",
-                    artist = "LE SSERAFIM",
-                    album = "Perfect Night"
-                )
+                Song("Afterglow", "Taylor Swift", "Midnight Dreams", true),
+                Song("Golden Hour", "JVKE", "This Is What ____ Feels Like"),
+                Song("One Thing", "One Direction", "Up All Night"),
+                Song("Super Shy", "NewJeans", "Get Up", true),
+                Song("As It Was", "Harry Styles", "Harry's House"),
+                Song("Perfect Night", "LE SSERAFIM", "Perfect Night")
             )
         )
+    }
+
+    val toggleFavorite: (Int) -> Unit = { index ->
+        songs = songs.mapIndexed { i, song ->
+            if (i == index) song.copy(favorite = !song.favorite) else song
+        }
     }
 
     Scaffold(
-        containerColor = BackgroundColor,
-
+        containerColor = Parchment,
         bottomBar = {
-
-            NavigationBar(
-                containerColor = Color.White
-            ) {
-
-                NavigationBarItem(
-                    selected = currentScreen == "Home",
-                    onClick = {
-                        currentScreen = "Home"
-                    },
-                    icon = {
-                        Icon(
-                            Icons.Default.Home,
-                            contentDescription = "Home"
-                        )
-                    },
-                    label = {
-                        Text("Home")
-                    }
-                )
-
-                NavigationBarItem(
-                    selected = currentScreen == "Library",
-                    onClick = {
-                        currentScreen = "Library"
-                    },
-                    icon = {
-                        Icon(
-                            Icons.Default.LibraryMusic,
-                            contentDescription = "Library"
-                        )
-                    },
-                    label = {
-                        Text("Library")
-                    }
-                )
-
-                NavigationBarItem(
-                    selected = currentScreen == "Favorites",
-                    onClick = {
-                        currentScreen = "Favorites"
-                    },
-                    icon = {
-                        Icon(
-                            Icons.Default.Favorite,
-                            contentDescription = "Favorites"
-                        )
-                    },
-                    label = {
-                        Text("Favorites")
-                    }
-                )
-
-                NavigationBarItem(
-                    selected = currentScreen == "Add",
-                    onClick = {
-                        currentScreen = "Add"
-                    },
-                    icon = {
-                        Icon(
-                            Icons.Default.Add,
-                            contentDescription = "Add Song"
-                        )
-                    },
-                    label = {
-                        Text("Add Song")
-                    }
-                )
-
-                NavigationBarItem(
-                    selected = currentScreen == "Profile" || currentScreen == "Settings" || currentScreen == "Subscription",
-                    onClick = {
-                        currentScreen = "Profile"
-                    },
-                    icon = {
-                        Icon(
-                            Icons.Default.Person,
-                            contentDescription = "Profile"
-                        )
-                    },
-                    label = {
-                        Text("Profile")
-                    }
-                )
-            }
+            OtomeNavigationBar(currentScreen) { currentScreen = it }
         }
-
-    ) { innerPadding ->
-
+    ) { padding ->
         when (currentScreen) {
-
-            "Home" -> HomeScreen(
-                songs = songs,
-                onFavoriteClick = { index ->
-
-                    songs = songs.mapIndexed { i, song ->
-
-                        if (i == index) {
-                            song.copy(
-                                favorite = !song.favorite
-                            )
-                        } else {
-                            song
-                        }
-                    }
-                },
-                modifier = Modifier.padding(innerPadding)
-            )
-
-            "Library" -> LibraryScreen(
-                songs = songs,
-                onFavoriteClick = { index ->
-
-                    songs = songs.mapIndexed { i, song ->
-
-                        if (i == index) {
-                            song.copy(
-                                favorite = !song.favorite
-                            )
-                        } else {
-                            song
-                        }
-                    }
-                },
-                modifier = Modifier.padding(innerPadding)
-            )
-
-            "Favorites" -> FavoritesScreen(
-                songs = songs,
-                onFavoriteClick = { index ->
-
-                    songs = songs.mapIndexed { i, song ->
-
-                        if (i == index) {
-                            song.copy(
-                                favorite = !song.favorite
-                            )
-                        } else {
-                            song
-                        }
-                    }
-                },
-                modifier = Modifier.padding(innerPadding)
-            )
-
+            "Home" -> HomeScreen(songs, toggleFavorite, Modifier.padding(padding))
+            "Library" -> LibraryScreen(songs, toggleFavorite, Modifier.padding(padding))
+            "Favorites" -> FavoritesScreen(songs, toggleFavorite, Modifier.padding(padding))
             "Add" -> AddScreen(
-                onAddSong = { newSong ->
-
-                    songs = songs + newSong
-
-                    currentScreen = "Library"
-                },
-                modifier = Modifier.padding(innerPadding)
+                onAddSong = { songs = songs + it; currentScreen = "Library" },
+                modifier = Modifier.padding(padding)
             )
-
             "Profile" -> ProfileScreen(
                 onNavigateToSettings = { currentScreen = "Settings" },
-                modifier = Modifier.padding(innerPadding)
+                modifier = Modifier.padding(padding)
             )
-
             "Settings" -> SettingsScreen(
                 onNavigateBack = { currentScreen = "Profile" },
                 onNavigateToSubscription = { currentScreen = "Subscription" },
-                modifier = Modifier.padding(innerPadding)
+                modifier = Modifier.padding(padding)
             )
-
             "Subscription" -> SubscriptionScreen(
                 onNavigateBack = { currentScreen = "Settings" },
-                modifier = Modifier.padding(innerPadding)
+                modifier = Modifier.padding(padding)
             )
         }
     }
 }
 
-
-// ==========================
-// Home Screen
-// ==========================
-
 @Composable
-fun HomeScreen(
-    songs: List<Song>,
-    onFavoriteClick: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(20.dp)
-    ) {
-
-        item {
-
-            Text(
-                text = "Good afternoon ♡",
-                fontSize = 16.sp,
-                color = PurpleColor
-            )
-
-            Spacer(
-                modifier = Modifier.height(4.dp)
-            )
-
-            Text(
-                text = "Soundscape",
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Bold,
-                color = DarkText
-            )
-
-            Text(
-                text = "Your little music collection",
-                fontSize = 15.sp,
-                color = GrayText
-            )
-
-            Spacer(
-                modifier = Modifier.height(20.dp)
-            )
-
-            OutlinedTextField(
-                value = "",
-                onValueChange = {},
-                placeholder = {
-                    Text("Search your music...")
-                },
-                leadingIcon = {
-                    Icon(
-                        Icons.Default.Search,
-                        contentDescription = "Search"
-                    )
-                },
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.fillMaxWidth(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = Color.White,
-                    focusedContainerColor = Color.White
-                )
-            )
-
-            Spacer(
-                modifier = Modifier.height(25.dp)
-            )
-
-            Text(
-                text = "Recently Added",
-                fontSize = 21.sp,
-                fontWeight = FontWeight.Bold,
-                color = DarkText
-            )
-
-            Spacer(
-                modifier = Modifier.height(12.dp)
-            )
-        }
-
-        itemsIndexed(
-            songs.take(3)
-        ) { index, song ->
-
-            SongItem(
-                song = song,
-                onFavoriteClick = {
-                    onFavoriteClick(index)
-                }
-            )
-
-            Spacer(
-                modifier = Modifier.height(12.dp)
-            )
-        }
-    }
-}
-
-
-// ==========================
-// Library Screen
-// ==========================
-
-@Composable
-fun LibraryScreen(
-    songs: List<Song>,
-    onFavoriteClick: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(20.dp)
-    ) {
-
-        item {
-
-            Text(
-                text = "My Library",
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Bold,
-                color = DarkText
-            )
-
-            Text(
-                text = "All your music in one place ♡",
-                fontSize = 15.sp,
-                color = GrayText
-            )
-
-            Spacer(
-                modifier = Modifier.height(18.dp)
-            )
-
-            OutlinedTextField(
-                value = "",
-                onValueChange = {},
-                placeholder = {
-                    Text("Search your library...")
-                },
-                leadingIcon = {
-                    Icon(
-                        Icons.Default.Search,
-                        contentDescription = "Search"
-                    )
-                },
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.fillMaxWidth(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = Color.White,
-                    focusedContainerColor = Color.White
-                )
-            )
-
-            Spacer(
-                modifier = Modifier.height(20.dp)
-            )
-
-            Text(
-                text = "${songs.size} Songs",
-                fontSize = 19.sp,
-                fontWeight = FontWeight.Bold,
-                color = DarkText
-            )
-
-            Spacer(
-                modifier = Modifier.height(10.dp)
-            )
-        }
-
-        itemsIndexed(songs) { index, song ->
-
-            SongItem(
-                song = song,
-                onFavoriteClick = {
-                    onFavoriteClick(index)
-                }
-            )
-
-            Spacer(
-                modifier = Modifier.height(10.dp)
-            )
-        }
-    }
-}
-
-
-// ==========================
-// Favorites Screen
-// ==========================
-
-@Composable
-fun FavoritesScreen(
-    songs: List<Song>,
-    onFavoriteClick: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-
-    val favoriteSongs =
-        songs.withIndex().filter {
-            it.value.favorite
-        }
-
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(20.dp)
-    ) {
-
-        item {
-
-            Text(
-                text = "Favorites ♡",
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Bold,
-                color = DarkText
-            )
-
-            Text(
-                text = "Songs you've fallen in love with",
-                fontSize = 15.sp,
-                color = GrayText
-            )
-
-            Spacer(
-                modifier = Modifier.height(20.dp)
-            )
-        }
-
-        if (favoriteSongs.isEmpty()) {
-
-            item {
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(300.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-
-                    Text(
-                        text = "No favorites yet ♡",
-                        fontSize = 16.sp,
-                        color = PurpleColor
-                    )
-                }
-            }
-
-        } else {
-
-            itemsIndexed(favoriteSongs) { _, indexedSong ->
-
-                val originalIndex = indexedSong.index
-                val song = indexedSong.value
-
-                SongItem(
-                    song = song,
-                    onFavoriteClick = {
-                        onFavoriteClick(originalIndex)
-                    }
-                )
-
-                Spacer(
-                    modifier = Modifier.height(10.dp)
-                )
-            }
-        }
-    }
-}
-
-
-// ==========================
-// Add Song Screen
-// ==========================
-
-@Composable
-fun AddScreen(
-    onAddSong: (Song) -> Unit,
-    modifier: Modifier = Modifier
-) {
-
-    var title by remember {
-        mutableStateOf("")
-    }
-
-    var artist by remember {
-        mutableStateOf("")
-    }
-
-    var album by remember {
-        mutableStateOf("")
-    }
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(20.dp)
-    ) {
-
-        Text(
-            text = "Add a Song",
-            fontSize = 30.sp,
-            fontWeight = FontWeight.Bold,
-            color = DarkText
-        )
-
-        Text(
-            text = "Add something new to your collection ♫",
-            fontSize = 15.sp,
-            color = GrayText
-        )
-
-        Spacer(
-            modifier = Modifier.height(25.dp)
-        )
-
-        OutlinedTextField(
-            value = title,
-            onValueChange = {
-                title = it
-            },
-            label = {
-                Text("Song Title")
-            },
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.fillMaxWidth(),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedContainerColor = Color.White,
-                focusedContainerColor = Color.White
-            )
-        )
-
-        Spacer(
-            modifier = Modifier.height(12.dp)
-        )
-
-        OutlinedTextField(
-            value = artist,
-            onValueChange = {
-                artist = it
-            },
-            label = {
-                Text("Artist")
-            },
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.fillMaxWidth(),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedContainerColor = Color.White,
-                focusedContainerColor = Color.White
-            )
-        )
-
-        Spacer(
-            modifier = Modifier.height(12.dp)
-        )
-
-        OutlinedTextField(
-            value = album,
-            onValueChange = {
-                album = it
-            },
-            label = {
-                Text("Album")
-            },
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.fillMaxWidth(),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedContainerColor = Color.White,
-                focusedContainerColor = Color.White
-            )
-        )
-
-        Spacer(
-            modifier = Modifier.height(25.dp)
-        )
-
-        Button(
-            onClick = {
-
-                if (
-                    title.isNotBlank() &&
-                    artist.isNotBlank()
-                ) {
-
-                    onAddSong(
-                        Song(
-                            title = title,
-                            artist = artist,
-                            album = album
-                        )
-                    )
-
-                    title = ""
-                    artist = ""
-                    album = ""
-                }
-            },
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(55.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = PurpleColor
-            )
-        ) {
-
-            Text(
-                text = "Add Song",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
-    }
-}
-
-
-// ==========================
-// Song Card
-// ==========================
-
-@Composable
-fun SongItem(
-    song: Song,
-    onFavoriteClick: () -> Unit
-) {
+private fun OtomeNavigationBar(currentScreen: String, onNavigate: (String) -> Unit) {
+    val items = listOf(
+        Triple("Home", Icons.Default.Home, "HOME"),
+        Triple("Library", Icons.Default.LibraryMusic, "ARCHIVE"),
+        Triple("Favorites", Icons.Default.Favorite, "LOVED"),
+        Triple("Add", Icons.Default.Add, "ADD"),
+        Triple("Profile", Icons.Default.Person, "YOU")
+    )
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(
-                RoundedCornerShape(20.dp)
-            )
-            .background(Color.White)
-            .padding(12.dp),
-
+            .background(DeepWine)
+            .padding(horizontal = 8.dp, vertical = 9.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
+        items.forEach { (screen, icon, label) ->
+            val selected = currentScreen == screen ||
+                    (screen == "Profile" && currentScreen in listOf("Settings", "Subscription"))
 
-        // Album artwork placeholder
-        Box(
-            modifier = Modifier
-                .size(65.dp)
-                .clip(
-                    RoundedCornerShape(16.dp)
-                )
-                .background(LightPurple),
-
-            contentAlignment = Alignment.Center
-        ) {
-
-            Text(
-                text = "♫",
-                fontSize = 28.sp,
-                color = PurpleColor
-            )
-        }
-
-        Spacer(
-            modifier = Modifier.width(14.dp)
-        )
-
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-
-            Text(
-                text = song.title,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = DarkText
-            )
-
-            Spacer(
-                modifier = Modifier.height(2.dp)
-            )
-
-            Text(
-                text = song.artist,
-                fontSize = 14.sp,
-                color = Color(0xFF6F6878)
-            )
-
-            Text(
-                text = song.album,
-                fontSize = 12.sp,
-                color = Color(0xFF9A929F)
-            )
-        }
-
-        IconButton(
-            onClick = onFavoriteClick
-        ) {
-
-            if (song.favorite) {
-
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable { onNavigate(screen) }
+                    .background(if (selected) Wine else Color.Transparent)
+                    .padding(vertical = 7.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Icon(
-                    Icons.Default.Favorite,
-                    contentDescription = "Remove favorite",
-                    tint = PinkColor
+                    icon,
+                    contentDescription = label,
+                    tint = if (selected) Gold else PaleRose,
+                    modifier = Modifier.size(19.dp)
                 )
-
-            } else {
-
-                Icon(
-                    Icons.Outlined.FavoriteBorder,
-                    contentDescription = "Add favorite",
-                    tint = Color(0xFF9A929F)
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    label,
+                    color = if (selected) Gold else PaleRose.copy(alpha = 0.8f),
+                    fontSize = 9.sp,
+                    letterSpacing = 1.2.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         }
     }
 }
 
-// ==========================
-// Profile Screen
-// ==========================
-
 @Composable
-fun ProfileScreen(
-    onNavigateToSettings: () -> Unit,
-    modifier: Modifier = Modifier
+private fun ScreenFrame(
+    modifier: Modifier = Modifier,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
 ) {
-    var name by remember { mutableStateOf("CSC 438") }
-    var username by remember { mutableStateOf("@CSC438") }
-    var email by remember { mutableStateOf("csc438@cuny.edu") }
-    var isEditing by remember { mutableStateOf(false) }
-
-    LazyColumn(
+    Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(20.dp)
+            .background(Parchment)
+            .padding(horizontal = 18.dp),
+        content = content
+    )
+}
+
+@Composable
+private fun OrnateHeader(kicker: String, title: String, subtitle: String? = null) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).height(1.dp).background(Gold))
+            Text(" ✦ ", color = Gold, fontSize = 13.sp)
+            Box(Modifier.weight(1f).height(1.dp).background(Gold))
+        }
+
+        Spacer(Modifier.height(10.dp))
+
+        Text(
+            kicker.uppercase(),
+            color = Rose,
+            fontSize = 10.sp,
+            letterSpacing = 2.5.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(Modifier.height(3.dp))
+
+        Text(
+            title,
+            color = DeepWine,
+            fontSize = 30.sp,
+            lineHeight = 34.sp,
+            fontWeight = FontWeight.Normal,
+            fontFamily = FontFamily.Serif,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        if (subtitle != null) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                subtitle,
+                color = Muted,
+                fontSize = 12.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).height(1.dp).background(Line))
+            Text("  ◇  ", color = Gold, fontSize = 12.sp)
+            Box(Modifier.weight(1f).height(1.dp).background(Line))
+        }
+
+        Spacer(Modifier.height(17.dp))
+    }
+}
+
+@Composable
+private fun ChapterLabel(number: String, title: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(number, color = Rose, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Spacer(Modifier.width(9.dp))
+        Text(title.uppercase(), color = Wine, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.7.sp)
+        Spacer(Modifier.width(9.dp))
+        Box(Modifier.weight(1f).height(1.dp).background(Line))
+    }
+}
+
+@Composable
+fun HomeScreen(songs: List<Song>, onFavoriteClick: (Int) -> Unit, modifier: Modifier = Modifier) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize().background(Parchment),
+        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 24.dp)
     ) {
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Profile",
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = DarkText
-                )
-                IconButton(onClick = onNavigateToSettings) {
-                    Icon(Icons.Default.Settings, contentDescription = "Settings", tint = DarkText)
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(100.dp)
-                        .clip(RoundedCornerShape(50.dp))
-                        .background(LightPurple),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Default.Person,
-                        contentDescription = "Profile Picture",
-                        modifier = Modifier.size(50.dp),
-                        tint = PurpleColor
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                if (isEditing) {
-                    OutlinedTextField(
-                        value = name,
-                        onValueChange = { name = it },
-                        label = { Text("Name") },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedContainerColor = Color.White,
-                            focusedContainerColor = Color.White
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = username,
-                        onValueChange = { username = it },
-                        label = { Text("Username") },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedContainerColor = Color.White,
-                            focusedContainerColor = Color.White
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = it },
-                        label = { Text("Email") },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedContainerColor = Color.White,
-                            focusedContainerColor = Color.White
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(
-                        onClick = { isEditing = false },
-                        modifier = Modifier.fillMaxWidth().height(50.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = PurpleColor)
-                    ) {
-                        Text("Save Profile", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    }
-                } else {
-                    Text(text = name, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = DarkText)
-                    Text(text = username, fontSize = 16.sp, color = GrayText)
-                    Text(text = email, fontSize = 14.sp, color = GrayText)
-                    Spacer(modifier = Modifier.height(16.dp))
-                    OutlinedButton(
-                        onClick = { isEditing = true },
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Text("Edit Profile", color = PurpleColor, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(30.dp))
-
             Text(
-                text = "My Activity",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = DarkText
+                "S O U N D S C A P E   /   PRIVATE MUSIC ROOM",
+                color = Muted,
+                fontSize = 9.sp,
+                letterSpacing = 1.3.sp,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(12.dp))
+
+            Spacer(Modifier.height(13.dp))
+
+            OrnateHeader("A little escape from reality", "Soundscape", "Where every song becomes a memory.")
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 26.dp, bottomEnd = 26.dp))
+                    .background(Brush.verticalGradient(listOf(Wine, DeepWine)))
+                    .border(1.dp, Gold.copy(alpha = 0.75f), RoundedCornerShape(topStart = 26.dp, bottomEnd = 26.dp))
+                    .padding(20.dp)
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("✦  YOUR STORY, YOUR SOUNDTRACK  ✦", color = Gold, fontSize = 9.sp, letterSpacing = 1.5.sp)
+
+                    Spacer(Modifier.height(17.dp))
+
+                    Text(
+                        "A melody for\nevery chapter.",
+                        color = White,
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 28.sp,
+                        lineHeight = 34.sp,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(Modifier.height(9.dp))
+
+                    Text(
+                        "Step into your own little music story.",
+                        color = PaleRose,
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(Modifier.height(19.dp))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Color.White.copy(alpha = 0.09f))
+                            .border(1.dp, Gold.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            Modifier.size(39.dp).clip(RoundedCornerShape(7.dp)).background(Gold),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Default.LibraryMusic, null, tint = DeepWine)
+                        }
+
+                        Spacer(Modifier.width(11.dp))
+
+                        Column(Modifier.weight(1f)) {
+                            Text("YOUR MUSIC ARCHIVE", color = Gold, fontSize = 9.sp, letterSpacing = 1.2.sp)
+                            Text("${songs.size} songs in your collection", color = White, fontSize = 12.sp)
+                        }
+
+                        Text("✧", color = Gold, fontSize = 22.sp)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(25.dp))
+            ChapterLabel("01", "Recently added")
+            Spacer(Modifier.height(11.dp))
+        }
+
+        itemsIndexed(songs.take(3)) { index, song ->
+            SongItem(song) { onFavoriteClick(index) }
+            Spacer(Modifier.height(9.dp))
         }
 
         item {
-            ProfileListItem(icon = Icons.Default.Favorite, title = "Favorite Songs & Artists")
-            ProfileListItem(icon = Icons.Default.History, title = "Listening History")
-            ProfileListItem(icon = Icons.Default.PlaylistPlay, title = "My Playlists")
+            Spacer(Modifier.height(12.dp))
+            ChapterLabel("02", "Your little corners")
+            Spacer(Modifier.height(11.dp))
+
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StoryShortcut("♡", "Loved tracks", "${songs.count { it.favorite }} saved", Modifier.weight(1f))
+                StoryShortcut("♫", "Full archive", "${songs.size} songs", Modifier.weight(1f))
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            Text(
+                "“Some feelings are best told through music.”",
+                color = Muted,
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Serif,
+                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun StoryShortcut(symbol: String, title: String, detail: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(topStart = 15.dp, bottomEnd = 15.dp))
+            .background(Paper)
+            .border(1.dp, Line, RoundedCornerShape(topStart = 15.dp, bottomEnd = 15.dp))
+            .padding(14.dp)
+    ) {
+        Text(symbol, color = Rose, fontSize = 24.sp)
+        Spacer(Modifier.height(8.dp))
+        Text(title, color = DeepWine, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text(detail, color = Muted, fontSize = 10.sp)
+    }
+}
+
+@Composable
+fun LibraryScreen(songs: List<Song>, onFavoriteClick: (Int) -> Unit, modifier: Modifier = Modifier) {
+    var query by remember { mutableStateOf("") }
+
+    val filtered = songs.withIndex().filter {
+        it.value.title.contains(query, true) ||
+                it.value.artist.contains(query, true) ||
+                it.value.album.contains(query, true)
+    }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize().background(Parchment),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp)
+    ) {
+        item {
+            OrnateHeader("The collected soundtrack", "Music Archive", "A catalogue of songs close to your heart.")
+
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = { Text("Search the archive...", color = Muted) },
+                leadingIcon = { Icon(Icons.Default.Search, null, tint = Rose) },
+                singleLine = true,
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth(),
+                colors = otomeFieldColors()
+            )
+
+            Spacer(Modifier.height(20.dp))
+            ChapterLabel("ARCHIVE", "${filtered.size} tracks")
+            Spacer(Modifier.height(12.dp))
+        }
+
+        itemsIndexed(filtered) { _, entry ->
+            SongItem(entry.value) { onFavoriteClick(entry.index) }
+            Spacer(Modifier.height(9.dp))
+        }
+
+        if (filtered.isEmpty()) {
+            item { EmptyState("No chapter found", "Try another song title or artist.") }
+        }
+    }
+}
+
+@Composable
+fun FavoritesScreen(songs: List<Song>, onFavoriteClick: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val favorites = songs.withIndex().filter { it.value.favorite }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize().background(Parchment),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp)
+    ) {
+        item {
+            OrnateHeader("The songs you hold close", "Love Notes", "A little collection of your favorite melodies.")
+            ChapterLabel("♡", "Your saved soundtrack")
+            Spacer(Modifier.height(12.dp))
+        }
+
+        if (favorites.isEmpty()) {
+            item { EmptyState("A quiet page for now", "Tap the heart on a song to add it to your love notes.") }
+        }
+
+        itemsIndexed(favorites) { _, entry ->
+            SongItem(entry.value) { onFavoriteClick(entry.index) }
+            Spacer(Modifier.height(9.dp))
+        }
+    }
+}
+
+@Composable
+fun EmptyState(title: String, subtitle: String) {
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 55.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("✧", color = Gold, fontSize = 34.sp)
+        Spacer(Modifier.height(10.dp))
+        Text(title, color = DeepWine, fontSize = 18.sp, fontFamily = FontFamily.Serif)
+        Spacer(Modifier.height(5.dp))
+        Text(subtitle, color = Muted, fontSize = 12.sp, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+fun AddScreen(onAddSong: (Song) -> Unit, modifier: Modifier = Modifier) {
+    var title by remember { mutableStateOf("") }
+    var artist by remember { mutableStateOf("") }
+    var album by remember { mutableStateOf("") }
+
+    ScreenFrame(modifier.padding(horizontal = 0.dp).padding(top = 18.dp).padding(horizontal = 18.dp)) {
+        OrnateHeader("Write a new entry", "Add to Archive", "Save another melody to your collection.")
+
+        FormField("SONG TITLE", title, { title = it }, "Enter the track title")
+        Spacer(Modifier.height(13.dp))
+
+        FormField("ARTIST", artist, { artist = it }, "Enter the artist")
+        Spacer(Modifier.height(13.dp))
+
+        FormField("ALBUM / ERA", album, { album = it }, "Album name (optional)")
+        Spacer(Modifier.height(23.dp))
+
+        ActionButton("✦   SAVE THIS SONG   ✦", enabled = title.isNotBlank() && artist.isNotBlank()) {
+            onAddSong(Song(title.trim(), artist.trim(), album.trim()))
+            title = ""
+            artist = ""
+            album = ""
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        Text(
+            "Every song deserves a place in your story.",
+            color = Muted,
+            fontSize = 12.sp,
+            fontFamily = FontFamily.Serif,
+            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+fun FormField(label: String, value: String, onValueChange: (String) -> Unit, placeholder: String) {
+    Column {
+        Text(label, color = Wine, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+        Spacer(Modifier.height(6.dp))
+
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = { Text(placeholder, color = Muted) },
+            singleLine = true,
+            shape = RoundedCornerShape(9.dp),
+            modifier = Modifier.fillMaxWidth(),
+            colors = otomeFieldColors()
+        )
+    }
+}
+
+@Composable
+private fun otomeFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = Ink,
+    unfocusedTextColor = Ink,
+    focusedContainerColor = Paper,
+    unfocusedContainerColor = Paper,
+    focusedBorderColor = Rose,
+    unfocusedBorderColor = Line,
+    cursorColor = Wine,
+    focusedLeadingIconColor = Rose,
+    unfocusedLeadingIconColor = Rose
+)
+
+@Composable
+fun SongItem(song: Song, onFavoriteClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(topStart = 13.dp, bottomEnd = 13.dp))
+            .background(Paper)
+            .border(1.dp, Line, RoundedCornerShape(topStart = 13.dp, bottomEnd = 13.dp))
+            .padding(horizontal = 12.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier.size(45.dp).clip(RoundedCornerShape(8.dp))
+                .background(Brush.linearGradient(listOf(Wine, DeepWine))),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(Icons.Default.PlayArrow, null, tint = Gold, modifier = Modifier.size(23.dp))
+        }
+
+        Spacer(Modifier.width(12.dp))
+
+        Column(Modifier.weight(1f)) {
+            Text(song.title, color = DeepWine, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text("${song.artist}  ·  ${song.album}", color = Muted, fontSize = 10.sp, maxLines = 1)
+        }
+
+        IconButton(onClick = onFavoriteClick) {
+            Icon(
+                if (song.favorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                contentDescription = "Toggle favorite",
+                tint = if (song.favorite) Rose else Muted,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun ProfileScreen(onNavigateToSettings: () -> Unit, modifier: Modifier = Modifier) {
+    var name by remember { mutableStateOf("CSC 438") }
+    var username by remember { mutableStateOf("@CSC438") }
+    var email by remember { mutableStateOf("csc438@cuny.edu") }
+    var editing by remember { mutableStateOf(false) }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize().background(Parchment),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp)
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    OrnateHeader("Your personal page", "My Profile", "A little corner that belongs to you.")
+                }
+
+                IconButton(onClick = onNavigateToSettings) {
+                    Icon(Icons.Default.Settings, "Settings", tint = Wine)
+                }
+            }
+
+            Box(
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 24.dp, bottomEnd = 24.dp))
+                    .background(Brush.verticalGradient(listOf(Wine, DeepWine)))
+                    .border(1.dp, Gold, RoundedCornerShape(topStart = 24.dp, bottomEnd = 24.dp))
+                    .padding(22.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        Modifier.size(76.dp).border(1.dp, Gold, CircleShape).padding(5.dp)
+                            .clip(CircleShape).background(PaleRose),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.Person, null, tint = Wine, modifier = Modifier.size(39.dp))
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+
+                    if (editing) {
+                        FormField("NAME", name, { name = it }, "Name")
+                        Spacer(Modifier.height(8.dp))
+                        FormField("USERNAME", username, { username = it }, "Username")
+                        Spacer(Modifier.height(8.dp))
+                        FormField("EMAIL", email, { email = it }, "Email")
+                        Spacer(Modifier.height(12.dp))
+                        ActionButton("SAVE PROFILE") { editing = false }
+                    } else {
+                        Text(name, color = White, fontSize = 21.sp, fontFamily = FontFamily.Serif)
+                        Text(username, color = Gold, fontSize = 12.sp)
+                        Text(email, color = PaleRose, fontSize = 11.sp)
+                        Spacer(Modifier.height(13.dp))
+
+                        OutlinedButton(
+                            onClick = { editing = true },
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Gold),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Gold),
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Text("EDIT PROFILE", fontSize = 10.sp, letterSpacing = 1.sp)
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(23.dp))
+            ChapterLabel("01", "Your activity")
+            Spacer(Modifier.height(10.dp))
+
+            ProfileListItem(Icons.Default.Favorite, "Favorite Songs & Artists")
+            ProfileListItem(Icons.Default.LibraryMusic, "Listening History")
+            ProfileListItem(Icons.Default.Star, "My Playlists")
         }
     }
 }
@@ -971,24 +688,17 @@ fun ProfileScreen(
 @Composable
 fun ProfileListItem(icon: ImageVector, title: String) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White)
-            .clickable { /* Mock */ }
-            .padding(16.dp),
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(9.dp))
+            .background(Paper).border(1.dp, Line, RoundedCornerShape(9.dp)).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = title, tint = PurpleColor)
-        Spacer(modifier = Modifier.width(16.dp))
-        Text(text = title, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = DarkText)
+        Icon(icon, null, tint = Rose, modifier = Modifier.size(19.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(title, color = DeepWine, fontSize = 13.sp)
+        Spacer(Modifier.weight(1f))
+        Text("›", color = Gold, fontSize = 22.sp)
     }
 }
-
-// ==========================
-// Settings Screen
-// ==========================
 
 @Composable
 fun SettingsScreen(
@@ -996,230 +706,209 @@ fun SettingsScreen(
     onNavigateToSubscription: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var notificationsEnabled by remember { mutableStateOf(true) }
-    var highQualityAudio by remember { mutableStateOf(false) }
-    var darkMode by remember { mutableStateOf(false) }
+    var notifications by remember { mutableStateOf(true) }
+    var quality by remember { mutableStateOf(false) }
 
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(20.dp)
+        modifier = modifier.fillMaxSize().background(Parchment),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp)
     ) {
         item {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 20.dp)
-            ) {
-                IconButton(onClick = onNavigateBack) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = DarkText)
-                }
-                Text(
-                    text = "Settings",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = DarkText,
-                    modifier = Modifier.padding(start = 8.dp)
-                )
-            }
-        }
+            BackHeader("SYSTEM SETTINGS", "Settings", onNavigateBack)
 
-        item {
-            Text("Preferences", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PurpleColor, modifier = Modifier.padding(vertical = 8.dp))
-            
-            SettingsSwitchItem(icon = Icons.Default.Notifications, title = "Notifications", checked = notificationsEnabled, onCheckedChange = { notificationsEnabled = it })
-            SettingsSwitchItem(icon = Icons.Default.PlayArrow, title = "High Quality Audio", checked = highQualityAudio, onCheckedChange = { highQualityAudio = it })
-            SettingsSwitchItem(icon = Icons.Default.ColorLens, title = "Dark Mode", checked = darkMode, onCheckedChange = { darkMode = it })
-            
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            Text("Account", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PurpleColor, modifier = Modifier.padding(vertical = 8.dp))
-            
-            SettingsButtonItem(icon = Icons.Default.Star, title = "Subscription Plan", onClick = onNavigateToSubscription)
-            SettingsButtonItem(icon = Icons.Default.Security, title = "Privacy Settings", onClick = { /* Mock */ })
-            
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            Text("Support & About", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PurpleColor, modifier = Modifier.padding(vertical = 8.dp))
-            
-            SettingsButtonItem(icon = Icons.Default.Info, title = "Help & Support", onClick = { /* Mock */ })
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            Button(
-                onClick = { /* Mock logout */ },
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = LightPurple, contentColor = PurpleColor)
-            ) {
-                Icon(Icons.Default.ExitToApp, contentDescription = "Log Out")
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Log Out", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            }
-            
-            Spacer(modifier = Modifier.height(12.dp))
-            
-            OutlinedButton(
-                onClick = { /* Mock delete */ },
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Red)
-            ) {
-                Icon(Icons.Default.Delete, contentDescription = "Delete Account")
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Delete Account", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            }
+            ChapterLabel("01", "Listening preferences")
+            Spacer(Modifier.height(10.dp))
+
+            SettingsSwitchItem("Notifications", notifications) { notifications = it }
+            SettingsSwitchItem("High quality audio", quality) { quality = it }
+            SettingsSwitchItem("Dark mode", isDarkMode) { updateThemeMode(it) }
+
+            Spacer(Modifier.height(22.dp))
+
+            ChapterLabel("02", "Membership")
+            Spacer(Modifier.height(10.dp))
+
+            SettingsButtonItem("Subscription plan", onNavigateToSubscription)
+            SettingsButtonItem("Privacy settings")
+
+            Spacer(Modifier.height(22.dp))
+
+            ChapterLabel("03", "Support")
+            Spacer(Modifier.height(10.dp))
+
+            SettingsButtonItem("Help & support")
+
+            Spacer(Modifier.height(22.dp))
+
+            ActionButton("LOG OUT", container = DeepWine) { }
+            Spacer(Modifier.height(9.dp))
+            ActionButton("DELETE ACCOUNT", container = Paper, content = Rose) { }
         }
     }
 }
 
 @Composable
-fun SettingsSwitchItem(icon: ImageVector, title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+fun BackHeader(eyebrow: String, title: String, onBack: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Wine)
+        }
+
+        Column(Modifier.weight(1f)) {
+            Text(eyebrow, color = Rose, fontSize = 9.sp, letterSpacing = 1.8.sp)
+            Text(title, color = DeepWine, fontSize = 27.sp, fontFamily = FontFamily.Serif)
+        }
+    }
+
+    Spacer(Modifier.height(9.dp))
+    Box(Modifier.fillMaxWidth().height(1.dp).background(Line))
+    Spacer(Modifier.height(19.dp))
+}
+
+@Composable
+fun SettingsSwitchItem(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(9.dp))
+            .background(Paper).border(1.dp, Line, RoundedCornerShape(9.dp))
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = title, tint = PurpleColor)
-            Spacer(modifier = Modifier.width(16.dp))
-            Text(text = title, fontSize = 16.sp, color = DarkText)
-        }
+        Text(title, color = DeepWine, fontSize = 13.sp)
+
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(checkedThumbColor = PurpleColor, checkedTrackColor = LightPurple)
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = White,
+                checkedTrackColor = Wine,
+                uncheckedThumbColor = White,
+                uncheckedTrackColor = Line,
+                uncheckedBorderColor = Line
+            )
         )
     }
 }
 
 @Composable
-fun SettingsButtonItem(icon: ImageVector, title: String, onClick: () -> Unit) {
+fun SettingsButtonItem(title: String, onClick: () -> Unit = {}) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White)
-            .clickable(onClick = onClick)
-            .padding(16.dp),
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(9.dp))
+            .background(Paper).border(1.dp, Line, RoundedCornerShape(9.dp))
+            .clickable { onClick() }.padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, contentDescription = title, tint = PurpleColor)
-        Spacer(modifier = Modifier.width(16.dp))
-        Text(text = title, fontSize = 16.sp, color = DarkText)
+        Text(title, color = DeepWine, fontSize = 13.sp)
+        Spacer(Modifier.weight(1f))
+        Text("›", color = Gold, fontSize = 22.sp)
     }
 }
 
-// ==========================
-// Subscription Screen
-// ==========================
-
 @Composable
-fun SubscriptionScreen(
-    onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var isPremium by remember { mutableStateOf(false) }
+fun SubscriptionScreen(onNavigateBack: () -> Unit, modifier: Modifier = Modifier) {
+    var premium by remember { mutableStateOf(false) }
 
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(20.dp)
+        modifier = modifier.fillMaxSize().background(Parchment),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp)
     ) {
         item {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 20.dp)
-            ) {
-                IconButton(onClick = onNavigateBack) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = DarkText)
-                }
-                Text(
-                    text = "Subscription",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = DarkText,
-                    modifier = Modifier.padding(start = 8.dp)
-                )
-            }
-            
+            BackHeader("SPECIAL ACCESS", "Membership", onNavigateBack)
+
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(if (isPremium) PurpleColor else Color.White)
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 24.dp, bottomEnd = 24.dp))
+                    .background(Brush.verticalGradient(listOf(Wine, DeepWine)))
+                    .border(1.dp, Gold, RoundedCornerShape(topStart = 24.dp, bottomEnd = 24.dp))
                     .padding(24.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("✦  SOUNDscape SELECT  ✦", color = Gold, fontSize = 9.sp, letterSpacing = 1.8.sp)
+                    Spacer(Modifier.height(13.dp))
+
                     Text(
-                        text = if (isPremium) "Premium Plan" else "Free Plan",
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isPremium) Color.White else DarkText
+                        if (premium) "Premium Access" else "Your Current Plan",
+                        color = White,
+                        fontSize = 25.sp,
+                        fontFamily = FontFamily.Serif
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Spacer(Modifier.height(7.dp))
+
                     Text(
-                        text = if (isPremium) "You have access to all features!" else "Upgrade to Premium for the best experience.",
-                        fontSize = 14.sp,
-                        color = if (isPremium) LightPurple else GrayText,
-                        modifier = Modifier.padding(horizontal = 16.dp)
+                        if (premium) "Your music room is fully unlocked." else "A little more room for your music.",
+                        color = PaleRose,
+                        fontSize = 12.sp
+                    )
+
+                    Spacer(Modifier.height(8.dp))
+
+                    Text(
+                        if (premium) "ACTIVE MEMBER" else "FREE MEMBER",
+                        color = Gold,
+                        fontSize = 9.sp,
+                        letterSpacing = 2.sp
                     )
                 }
             }
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            Text("Premium Features", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = DarkText)
-            Spacer(modifier = Modifier.height(12.dp))
-            
-            FeatureItem("Ad-free listening")
-            FeatureItem("High quality audio")
-            FeatureItem("Offline downloads")
-            FeatureItem("Unlimited skips")
-            
-            Spacer(modifier = Modifier.height(32.dp))
-            
-            if (!isPremium) {
-                Button(
-                    onClick = { isPremium = true },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(55.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = PurpleColor)
-                ) {
-                    Text("Upgrade to Premium", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                }
+
+            Spacer(Modifier.height(23.dp))
+            ChapterLabel("01", "Included features")
+            Spacer(Modifier.height(12.dp))
+
+            listOf("Ad-free listening", "High quality audio", "Offline downloads", "Unlimited skips").forEach {
+                FeatureItem(it)
+            }
+
+            Spacer(Modifier.height(23.dp))
+
+            if (!premium) {
+                ActionButton("✦   UPGRADE TO PREMIUM   ✦") { premium = true }
             } else {
-                OutlinedButton(
-                    onClick = { isPremium = false },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(55.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = PinkColor)
-                ) {
-                    Text("Cancel Subscription", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PinkColor)
+                ActionButton("CANCEL SUBSCRIPTION", container = Paper, content = Wine) {
+                    premium = false
                 }
             }
         }
+    }
+}
+
+@Composable
+fun ActionButton(
+    text: String,
+    container: Color = Wine,
+    content: Color = White,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth().height(49.dp),
+        shape = RoundedCornerShape(topStart = 13.dp, bottomEnd = 13.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = container,
+            contentColor = content,
+            disabledContainerColor = Line,
+            disabledContentColor = Muted
+        ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+    ) {
+        Text(text, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
     }
 }
 
 @Composable
 fun FeatureItem(feature: String) {
     Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(vertical = 8.dp)
+        Modifier.fillMaxWidth().padding(vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(Icons.Default.Star, contentDescription = null, tint = PinkColor, modifier = Modifier.size(20.dp))
-        Spacer(modifier = Modifier.width(12.dp))
-        Text(text = feature, fontSize = 16.sp, color = DarkText)
+        Text("✧", color = Gold, fontSize = 17.sp)
+        Spacer(Modifier.width(12.dp))
+        Text(feature, color = DeepWine, fontSize = 13.sp)
     }
 }
+
+
