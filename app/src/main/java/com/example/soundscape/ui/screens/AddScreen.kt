@@ -14,7 +14,7 @@ import com.example.soundscape.ui.theme.*
 
 @Composable
 fun AddScreen(
-    onAddSong: (String, String, String, String) -> Unit,
+    onAddSong: (String, String, String) -> Unit,
     addSongMessage: String?,
     onClearMessage: () -> Unit,
     modifier: Modifier = Modifier
@@ -22,10 +22,9 @@ fun AddScreen(
     var title by remember { mutableStateOf("") }
     var artist by remember { mutableStateOf("") }
     var album by remember { mutableStateOf("") }
-    var audioUrl by remember { mutableStateOf("") }
 
     ScreenFrame(modifier.padding(horizontal = 0.dp).padding(top = 18.dp).padding(horizontal = 18.dp)) {
-        OrnateHeader("Write a new entry", "Add to Archive", "Save another melody to your collection.")
+        OrnateHeader("Write a new entry", "Add to Library", "Save another melody to your collection.")
 
         if (!addSongMessage.isNullOrBlank()) {
             Text(
@@ -52,16 +51,13 @@ fun AddScreen(
         Spacer(Modifier.height(13.dp))
 
         FormField("ALBUM / ERA", album, { album = it }, "Album name (optional)")
-        Spacer(Modifier.height(13.dp))
-
-        FormField("AUDIO FILE / STREAM URL", audioUrl, { audioUrl = it }, "Audio URL or local file path (optional)")
         Spacer(Modifier.height(23.dp))
 
         ActionButton(
             "✦   SAVE THIS SONG   ✦",
             enabled = title.isNotBlank() && artist.isNotBlank()
         ) {
-            onAddSong(title, artist, album, audioUrl)
+            onAddSong(title, artist, album)
         }
 
         Spacer(Modifier.height(14.dp))

@@ -8,6 +8,6 @@ data class Song(
     val artist: String,
     val album: String,
     val favorite: Boolean = false,
-    val audioUrl: String = "",
+    val audioResId: Int? = null,
     val addedTimestamp: Long = System.currentTimeMillis()
 )

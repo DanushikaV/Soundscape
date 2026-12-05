@@ -23,10 +23,10 @@ import androidx.compose.ui.unit.sp
 import com.example.soundscape.ui.theme.*
 
 @Composable
-fun OtomeNavigationBar(currentScreen: String, onNavigate: (String) -> Unit) {
+fun MusicNavigationBar(currentScreen: String, onNavigate: (String) -> Unit) {
     val items = listOf(
         Triple("Home", Icons.Default.Home, "HOME"),
-        Triple("Library", Icons.Default.LibraryMusic, "ARCHIVE"),
+        Triple("Library", Icons.Default.LibraryMusic, "LIBRARY"),
         Triple("Favorites", Icons.Default.Favorite, "LOVED"),
         Triple("Add", Icons.Default.Add, "ADD"),
         Triple("Profile", Icons.Default.Person, "YOU")

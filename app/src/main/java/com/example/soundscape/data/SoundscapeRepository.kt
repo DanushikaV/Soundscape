@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.soundscape.R
 import com.example.soundscape.model.AppSettings
 import com.example.soundscape.model.HistoryEntry
 import com.example.soundscape.model.Playlist
@@ -31,11 +32,11 @@ class SoundscapeRepository(private val context: Context) {
         private val DEFAULT_SONGS = listOf(
             Song(
                 id = "song_1",
-                title = "Afterglow",
+                title = "Cruel Summer",
                 artist = "Taylor Swift",
-                album = "Midnight Dreams",
+                album = "Lover",
                 favorite = true,
-                audioUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+                audioResId = R.raw.cruel_summer,
                 addedTimestamp = System.currentTimeMillis() - 600000
             ),
             Song(
@@ -44,16 +45,16 @@ class SoundscapeRepository(private val context: Context) {
                 artist = "JVKE",
                 album = "This Is What ____ Feels Like",
                 favorite = false,
-                audioUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+                audioResId = R.raw.golden_hour,
                 addedTimestamp = System.currentTimeMillis() - 500000
             ),
             Song(
                 id = "song_3",
-                title = "One Thing",
+                title = "Night Changes",
                 artist = "One Direction",
-                album = "Up All Night",
+                album = "Four",
                 favorite = false,
-                audioUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+                audioResId = R.raw.night_changes,
                 addedTimestamp = System.currentTimeMillis() - 400000
             ),
             Song(
@@ -62,7 +63,7 @@ class SoundscapeRepository(private val context: Context) {
                 artist = "NewJeans",
                 album = "Get Up",
                 favorite = true,
-                audioUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+                audioResId = R.raw.super_shy,
                 addedTimestamp = System.currentTimeMillis() - 300000
             ),
             Song(
@@ -71,16 +72,16 @@ class SoundscapeRepository(private val context: Context) {
                 artist = "Harry Styles",
                 album = "Harry's House",
                 favorite = false,
-                audioUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+                audioResId = R.raw.as_it_was,
                 addedTimestamp = System.currentTimeMillis() - 200000
             ),
             Song(
                 id = "song_6",
-                title = "Perfect Night",
-                artist = "LE SSERAFIM",
-                album = "Perfect Night",
+                title = "Espresso",
+                artist = "Sabrina Carpenter",
+                album = "Short n' Sweet",
                 favorite = false,
-                audioUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
+                audioResId = R.raw.espresso,
                 addedTimestamp = System.currentTimeMillis() - 100000
             )
         )
@@ -103,7 +104,7 @@ class SoundscapeRepository(private val context: Context) {
 
     val songsFlow: Flow<List<Song>> = context.dataStore.data.map { prefs ->
         val json = prefs[KEY_SONGS]
-        if (json.isNullOrBlank()) {
+        val loadedSongs = if (json.isNullOrBlank()) {
             DEFAULT_SONGS
         } else {
             try {
@@ -113,6 +114,35 @@ class SoundscapeRepository(private val context: Context) {
                 DEFAULT_SONGS
             }
         }
+
+        val updatedSongs = mutableListOf<Song>()
+        val processedIds = mutableSetOf<String>()
+
+        DEFAULT_SONGS.forEach { defaultSong ->
+            val existing = loadedSongs.find {
+                it.id == defaultSong.id || it.title.equals(defaultSong.title, ignoreCase = true)
+            }
+            if (existing != null) {
+                updatedSongs.add(
+                    defaultSong.copy(
+                        favorite = existing.favorite
+                    )
+                )
+                processedIds.add(existing.id)
+                processedIds.add(defaultSong.id)
+            } else {
+                updatedSongs.add(defaultSong)
+                processedIds.add(defaultSong.id)
+            }
+        }
+
+        loadedSongs.forEach { song ->
+            if (!processedIds.contains(song.id)) {
+                updatedSongs.add(song)
+            }
+        }
+
+        updatedSongs
     }
 
     val userProfileFlow: Flow<UserProfile> = context.dataStore.data.map { prefs ->

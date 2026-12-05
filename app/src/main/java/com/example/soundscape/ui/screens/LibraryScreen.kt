@@ -41,12 +41,12 @@ fun LibraryScreen(
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp)
     ) {
         item {
-            OrnateHeader("The collected soundtrack", "Music Archive", "A catalogue of songs close to your heart.")
+            OrnateHeader("The collected soundtrack", "Music Library", "A catalogue of songs close to your heart.")
 
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search the archive...", color = Muted) },
+                placeholder = { Text("Search the library...", color = Muted) },
                 leadingIcon = { Icon(Icons.Default.Search, null, tint = Rose) },
                 singleLine = true,
                 shape = RoundedCornerShape(10.dp),
@@ -55,7 +55,7 @@ fun LibraryScreen(
             )
 
             Spacer(Modifier.height(20.dp))
-            ChapterLabel("ARCHIVE", "${filtered.size} tracks")
+            ChapterLabel("LIBRARY", "${filtered.size} tracks")
             Spacer(Modifier.height(12.dp))
         }
 

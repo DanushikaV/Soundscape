@@ -113,7 +113,7 @@ fun HomeScreen(
                         Spacer(Modifier.width(11.dp))
 
                         Column(Modifier.weight(1f)) {
-                            Text("YOUR MUSIC ARCHIVE", color = Gold, fontSize = 9.sp, letterSpacing = 1.2.sp)
+                            Text("YOUR MUSIC LIBRARY", color = Gold, fontSize = 9.sp, letterSpacing = 1.2.sp)
                             Text("${songs.size} songs in your collection", color = White, fontSize = 12.sp)
                         }
 
@@ -153,7 +153,7 @@ fun HomeScreen(
                 )
                 StoryShortcut(
                     symbol = "♫",
-                    title = "Full archive",
+                    title = "Full library",
                     detail = "${songs.size} songs",
                     modifier = Modifier.weight(1f),
                     onClick = onNavigateToLibrary

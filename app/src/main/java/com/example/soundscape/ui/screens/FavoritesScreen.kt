@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -30,13 +29,13 @@ fun FavoritesScreen(
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 18.dp)
     ) {
         item {
-            OrnateHeader("The songs you hold close", "Love Notes", "A little collection of your favorite melodies.")
+            OrnateHeader("The songs you hold close", "Loved Songs", "A little collection of your favorite melodies.")
             ChapterLabel("♡", "Your saved soundtrack")
             Spacer(Modifier.height(12.dp))
         }
 
         if (favorites.isEmpty()) {
-            item { EmptyState("A quiet page for now", "Tap the heart on a song to add it to your love notes.") }
+            item { EmptyState("A quiet page for now", "Tap the heart on a song to add it to your loved songs.") }
         }
 
         items(favorites) { song ->

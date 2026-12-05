@@ -3,6 +3,7 @@ package com.example.soundscape.ui.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.soundscape.R
 import com.example.soundscape.data.SoundscapeRepository
 import com.example.soundscape.model.AppSettings
 import com.example.soundscape.model.HistoryEntry
@@ -23,6 +24,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val playerManager = MusicPlayerManager(application)
 
     val currentScreen = MutableStateFlow("Home")
+    val isNowPlayingExpanded = MutableStateFlow(false)
 
     val songs: StateFlow<List<Song>> = repository.songsFlow.stateIn(
         scope = viewModelScope,
@@ -68,6 +70,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val currentSong: StateFlow<Song?> = playerManager.currentSong
     val isPlaying: StateFlow<Boolean> = playerManager.isPlaying
+    val currentPositionMs: StateFlow<Long> = playerManager.currentPositionMs
+    val durationMs: StateFlow<Long> = playerManager.durationMs
+    val isShuffleEnabled: StateFlow<Boolean> = playerManager.isShuffleEnabled
+    val repeatMode: StateFlow<Int> = playerManager.repeatMode
     val playbackError: StateFlow<String?> = playerManager.playbackError
 
     private val _addSongMessage = MutableStateFlow<String?>(null)
@@ -79,26 +85,50 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 repository.recordHistory(song.id)
             }
         }
+        viewModelScope.launch {
+            appSettings.collect { settings ->
+                playerManager.setHighQualityAudio(settings.highQualityAudio)
+            }
+        }
     }
 
     fun navigateTo(screen: String) {
         currentScreen.value = screen
     }
 
-    fun addSong(title: String, artist: String, album: String, audioUrl: String = "") {
+    fun expandNowPlaying() {
+        if (currentSong.value != null) {
+            isNowPlayingExpanded.value = true
+        }
+    }
+
+    fun collapseNowPlaying() {
+        isNowPlayingExpanded.value = false
+    }
+
+    fun addSong(title: String, artist: String, album: String) {
         viewModelScope.launch {
+            val resId = when (title.lowercase().trim()) {
+                "cruel summer", "cuel summer" -> R.raw.cruel_summer
+                "golden hour" -> R.raw.golden_hour
+                "night changes", "one thing" -> R.raw.night_changes
+                "super shy" -> R.raw.super_shy
+                "as it was" -> R.raw.as_it_was
+                "espresso" -> R.raw.espresso
+                else -> R.raw.as_it_was
+            }
             val newSong = Song(
                 title = title.trim(),
                 artist = artist.trim(),
                 album = album.trim().ifBlank { "Single" },
-                audioUrl = audioUrl.trim().ifBlank { "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" }
+                audioResId = resId
             )
             val added = repository.addSong(newSong)
             if (added) {
-                _addSongMessage.value = "Song successfully saved to archive."
+                _addSongMessage.value = "Song successfully saved to library."
                 currentScreen.value = "Library"
             } else {
-                _addSongMessage.value = "'$title' by $artist is already in your archive."
+                _addSongMessage.value = "'$title' by $artist is already in your library."
             }
         }
     }
@@ -124,6 +154,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             playerManager.togglePlayPause()
         }
+    }
+
+    fun seekTo(positionMs: Long) {
+        playerManager.seekTo(positionMs)
+    }
+
+    fun toggleShuffle() {
+        playerManager.toggleShuffle()
+    }
+
+    fun toggleRepeat() {
+        playerManager.toggleRepeat()
     }
 
     fun playNext() {
@@ -156,6 +198,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val current = appSettings.value
             repository.saveAppSettings(current.copy(highQualityAudio = enabled))
+            playerManager.setHighQualityAudio(enabled)
         }
     }
 
