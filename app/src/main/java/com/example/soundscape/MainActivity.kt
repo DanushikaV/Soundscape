@@ -47,7 +47,6 @@ fun SoundscapeApp(viewModel: MainViewModel = viewModel()) {
     val isShuffleEnabled by viewModel.isShuffleEnabled.collectAsState()
     val repeatMode by viewModel.repeatMode.collectAsState()
     val isNowPlayingExpanded by viewModel.isNowPlayingExpanded.collectAsState()
-    val addSongMessage by viewModel.addSongMessage.collectAsState()
 
     LaunchedEffect(appSettings.isDarkMode) {
         updateThemeMode(appSettings.isDarkMode)
@@ -109,10 +108,12 @@ fun SoundscapeApp(viewModel: MainViewModel = viewModel()) {
                     onFavoriteClick = viewModel::toggleFavorite,
                     modifier = modifier
                 )
-                "Add" -> AddScreen(
-                    onAddSong = viewModel::addSong,
-                    addSongMessage = addSongMessage,
-                    onClearMessage = viewModel::clearAddSongMessage,
+                "Search" -> SearchScreen(
+                    songs = songs,
+                    currentSong = currentSong,
+                    isPlaying = isPlaying,
+                    onPlaySong = viewModel::playSong,
+                    onFavoriteClick = viewModel::toggleFavorite,
                     modifier = modifier
                 )
                 "Profile" -> ProfileScreen(

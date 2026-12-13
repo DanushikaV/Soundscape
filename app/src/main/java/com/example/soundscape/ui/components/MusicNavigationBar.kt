@@ -5,11 +5,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,9 +26,9 @@ import com.example.soundscape.ui.theme.*
 fun MusicNavigationBar(currentScreen: String, onNavigate: (String) -> Unit) {
     val items = listOf(
         Triple("Home", Icons.Default.Home, "HOME"),
+        Triple("Search", Icons.Default.Search, "SEARCH"),
         Triple("Library", Icons.Default.LibraryMusic, "LIBRARY"),
         Triple("Favorites", Icons.Default.Favorite, "LOVED"),
-        Triple("Add", Icons.Default.Add, "ADD"),
         Triple("Profile", Icons.Default.Person, "YOU")
     )
 

@@ -1,5 +1,6 @@
 package com.example.soundscape.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -22,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -119,37 +122,52 @@ fun NowPlayingScreen(
                 modifier = Modifier
                     .size(270.dp)
                     .clip(RoundedCornerShape(topStart = 32.dp, bottomEnd = 32.dp))
-                    .background(Brush.verticalGradient(listOf(Wine, DeepWine)))
-                    .border(2.dp, Gold, RoundedCornerShape(topStart = 32.dp, bottomEnd = 32.dp))
-                    .padding(24.dp),
+                    .border(2.dp, Gold, RoundedCornerShape(topStart = 32.dp, bottomEnd = 32.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (activeSong.coverResId != null) {
+                    Image(
+                        painter = painterResource(activeSong.coverResId),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
                     Box(
                         modifier = Modifier
-                            .size(110.dp)
-                            .clip(CircleShape)
-                            .background(Gold.copy(alpha = 0.25f))
-                            .border(2.dp, Gold, CircleShape),
+                            .fillMaxSize()
+                            .background(Brush.verticalGradient(listOf(Wine, DeepWine)))
+                            .padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = "♫",
-                            color = Gold,
-                            fontSize = 54.sp,
-                            fontFamily = FontFamily.Serif
-                        )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                modifier = Modifier
+                                    .size(110.dp)
+                                    .clip(CircleShape)
+                                    .background(Gold.copy(alpha = 0.25f))
+                                    .border(2.dp, Gold, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "♫",
+                                    color = Gold,
+                                    fontSize = 54.sp,
+                                    fontFamily = FontFamily.Serif
+                                )
+                            }
+
+                            Spacer(Modifier.height(20.dp))
+
+                            Text(
+                                "✦ SOUNDSCAPE ✦",
+                                color = Gold,
+                                fontSize = 10.sp,
+                                letterSpacing = 2.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
-
-                    Spacer(Modifier.height(20.dp))
-
-                    Text(
-                        "✦ SOUNDSCAPE ✦",
-                        color = Gold,
-                        fontSize = 10.sp,
-                        letterSpacing = 2.sp,
-                        fontWeight = FontWeight.Bold
-                    )
                 }
             }
 

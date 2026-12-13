@@ -31,13 +31,94 @@ class SoundscapeRepository(private val context: Context) {
 
         private val DEFAULT_SONGS = listOf(
             Song(
+                id = "song_new_1",
+                title = "Know Me",
+                artist = "Gemini",
+                album = "Single",
+                favorite = false,
+                audioResId = R.raw.as_it_was,
+                coverResId = R.drawable.img7,
+                addedTimestamp = System.currentTimeMillis() - 1000L
+            ),
+            Song(
+                id = "song_new_2",
+                title = "Cupid",
+                artist = "FIFTY FIFTY",
+                album = "The Beginning",
+                favorite = false,
+                audioResId = R.raw.cruel_summer,
+                coverResId = R.drawable.cupid,
+                addedTimestamp = System.currentTimeMillis() - 2000L
+            ),
+            Song(
+                id = "song_new_3",
+                title = "Sofia",
+                artist = "Clairo",
+                album = "Immunity",
+                favorite = false,
+                audioResId = R.raw.golden_hour,
+                coverResId = R.drawable.sofia,
+                addedTimestamp = System.currentTimeMillis() - 3000L
+            ),
+            Song(
+                id = "song_new_4",
+                title = "Closed Ending",
+                artist = "SHAUN",
+                album = "Single",
+                favorite = false,
+                audioResId = R.raw.night_changes,
+                coverResId = R.drawable.shaun,
+                addedTimestamp = System.currentTimeMillis() - 4000L
+            ),
+            Song(
+                id = "song_new_5",
+                title = "Blue",
+                artist = "Yung Kai",
+                album = "Single",
+                favorite = false,
+                audioResId = R.raw.super_shy,
+                coverResId = R.drawable.blue,
+                addedTimestamp = System.currentTimeMillis() - 5000L
+            ),
+            Song(
+                id = "song_new_6",
+                title = "I Like Me Better",
+                artist = "Lauv",
+                album = "~how i'm feeling~",
+                favorite = false,
+                audioResId = R.raw.espresso,
+                coverResId = R.drawable.lauv,
+                addedTimestamp = System.currentTimeMillis() - 6000L
+            ),
+            Song(
+                id = "song_new_7",
+                title = "Constellations",
+                artist = "Keenan Te",
+                album = "Single",
+                favorite = false,
+                audioResId = R.raw.cruel_summer,
+                coverResId = R.drawable.keenan,
+                addedTimestamp = System.currentTimeMillis() - 7000L
+            ),
+            Song(
+                id = "song_new_8",
+                title = "Like A Sunny Day, Like A Rainy Day",
+                artist = "Silence Wang (汪苏泷)",
+                album = "Single",
+                favorite = false,
+                audioResId = R.raw.golden_hour,
+                coverResId = R.drawable.first,
+                addedTimestamp = System.currentTimeMillis() - 8000L
+            ),
+            Song(
                 id = "song_1",
                 title = "Cruel Summer",
                 artist = "Taylor Swift",
                 album = "Lover",
                 favorite = true,
                 audioResId = R.raw.cruel_summer,
-                addedTimestamp = System.currentTimeMillis() - 600000
+                coverResId = R.drawable.img1,
+                addedTimestamp = System.currentTimeMillis() - 1000000L
             ),
             Song(
                 id = "song_2",
@@ -46,7 +127,8 @@ class SoundscapeRepository(private val context: Context) {
                 album = "This Is What ____ Feels Like",
                 favorite = false,
                 audioResId = R.raw.golden_hour,
-                addedTimestamp = System.currentTimeMillis() - 500000
+                coverResId = R.drawable.img2,
+                addedTimestamp = System.currentTimeMillis() - 1100000L
             ),
             Song(
                 id = "song_3",
@@ -55,7 +137,8 @@ class SoundscapeRepository(private val context: Context) {
                 album = "Four",
                 favorite = false,
                 audioResId = R.raw.night_changes,
-                addedTimestamp = System.currentTimeMillis() - 400000
+                coverResId = R.drawable.img3,
+                addedTimestamp = System.currentTimeMillis() - 1200000L
             ),
             Song(
                 id = "song_4",
@@ -64,7 +147,8 @@ class SoundscapeRepository(private val context: Context) {
                 album = "Get Up",
                 favorite = true,
                 audioResId = R.raw.super_shy,
-                addedTimestamp = System.currentTimeMillis() - 300000
+                coverResId = R.drawable.img4,
+                addedTimestamp = System.currentTimeMillis() - 1300000L
             ),
             Song(
                 id = "song_5",
@@ -73,7 +157,8 @@ class SoundscapeRepository(private val context: Context) {
                 album = "Harry's House",
                 favorite = false,
                 audioResId = R.raw.as_it_was,
-                addedTimestamp = System.currentTimeMillis() - 200000
+                coverResId = R.drawable.img5,
+                addedTimestamp = System.currentTimeMillis() - 1400000L
             ),
             Song(
                 id = "song_6",
@@ -82,7 +167,8 @@ class SoundscapeRepository(private val context: Context) {
                 album = "Short n' Sweet",
                 favorite = false,
                 audioResId = R.raw.espresso,
-                addedTimestamp = System.currentTimeMillis() - 100000
+                coverResId = R.drawable.img6,
+                addedTimestamp = System.currentTimeMillis() - 1500000L
             )
         )
 

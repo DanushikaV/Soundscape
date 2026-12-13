@@ -127,7 +127,7 @@ fun HomeScreen(
             Spacer(Modifier.height(11.dp))
         }
 
-        items(recentlyAdded.take(3)) { song ->
+        items(recentlyAdded.take(5)) { song ->
             val isPlayingThis = currentSong?.id == song.id && isPlaying
             SongItem(
                 song = song,

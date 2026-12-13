@@ -76,9 +76,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val repeatMode: StateFlow<Int> = playerManager.repeatMode
     val playbackError: StateFlow<String?> = playerManager.playbackError
 
-    private val _addSongMessage = MutableStateFlow<String?>(null)
-    val addSongMessage: StateFlow<String?> = _addSongMessage.asStateFlow()
-
     init {
         playerManager.onSongPlayed = { song ->
             viewModelScope.launch {
@@ -104,37 +101,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun collapseNowPlaying() {
         isNowPlayingExpanded.value = false
-    }
-
-    fun addSong(title: String, artist: String, album: String) {
-        viewModelScope.launch {
-            val resId = when (title.lowercase().trim()) {
-                "cruel summer", "cuel summer" -> R.raw.cruel_summer
-                "golden hour" -> R.raw.golden_hour
-                "night changes", "one thing" -> R.raw.night_changes
-                "super shy" -> R.raw.super_shy
-                "as it was" -> R.raw.as_it_was
-                "espresso" -> R.raw.espresso
-                else -> R.raw.as_it_was
-            }
-            val newSong = Song(
-                title = title.trim(),
-                artist = artist.trim(),
-                album = album.trim().ifBlank { "Single" },
-                audioResId = resId
-            )
-            val added = repository.addSong(newSong)
-            if (added) {
-                _addSongMessage.value = "Song successfully saved to library."
-                currentScreen.value = "Library"
-            } else {
-                _addSongMessage.value = "'$title' by $artist is already in your library."
-            }
-        }
-    }
-
-    fun clearAddSongMessage() {
-        _addSongMessage.value = null
     }
 
     fun toggleFavorite(songId: String) {
