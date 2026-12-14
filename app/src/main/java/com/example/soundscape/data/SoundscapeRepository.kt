@@ -36,7 +36,7 @@ class SoundscapeRepository(private val context: Context) {
                 artist = "Gemini",
                 album = "Single",
                 favorite = false,
-                audioResId = R.raw.as_it_was,
+                audioResId = R.raw.know_me,
                 coverResId = R.drawable.img7,
                 addedTimestamp = System.currentTimeMillis() - 1000L
             ),
@@ -46,7 +46,7 @@ class SoundscapeRepository(private val context: Context) {
                 artist = "FIFTY FIFTY",
                 album = "The Beginning",
                 favorite = false,
-                audioResId = R.raw.cruel_summer,
+                audioResId = R.raw.cupid,
                 coverResId = R.drawable.cupid,
                 addedTimestamp = System.currentTimeMillis() - 2000L
             ),
@@ -56,7 +56,7 @@ class SoundscapeRepository(private val context: Context) {
                 artist = "Clairo",
                 album = "Immunity",
                 favorite = false,
-                audioResId = R.raw.golden_hour,
+                audioResId = R.raw.sofia,
                 coverResId = R.drawable.sofia,
                 addedTimestamp = System.currentTimeMillis() - 3000L
             ),
@@ -66,7 +66,7 @@ class SoundscapeRepository(private val context: Context) {
                 artist = "SHAUN",
                 album = "Single",
                 favorite = false,
-                audioResId = R.raw.night_changes,
+                audioResId = R.raw.closed_ending,
                 coverResId = R.drawable.shaun,
                 addedTimestamp = System.currentTimeMillis() - 4000L
             ),
@@ -76,7 +76,7 @@ class SoundscapeRepository(private val context: Context) {
                 artist = "Yung Kai",
                 album = "Single",
                 favorite = false,
-                audioResId = R.raw.super_shy,
+                audioResId = R.raw.blue,
                 coverResId = R.drawable.blue,
                 addedTimestamp = System.currentTimeMillis() - 5000L
             ),
@@ -86,7 +86,7 @@ class SoundscapeRepository(private val context: Context) {
                 artist = "Lauv",
                 album = "~how i'm feeling~",
                 favorite = false,
-                audioResId = R.raw.espresso,
+                audioResId = R.raw.i_like_me_better,
                 coverResId = R.drawable.lauv,
                 addedTimestamp = System.currentTimeMillis() - 6000L
             ),
@@ -96,7 +96,7 @@ class SoundscapeRepository(private val context: Context) {
                 artist = "Keenan Te",
                 album = "Single",
                 favorite = false,
-                audioResId = R.raw.cruel_summer,
+                audioResId = R.raw.constellations,
                 coverResId = R.drawable.keenan,
                 addedTimestamp = System.currentTimeMillis() - 7000L
             ),
@@ -106,7 +106,7 @@ class SoundscapeRepository(private val context: Context) {
                 artist = "Silence Wang (汪苏泷)",
                 album = "Single",
                 favorite = false,
-                audioResId = R.raw.golden_hour,
+                audioResId = R.raw.like_a_sunny_day,
                 coverResId = R.drawable.first,
                 addedTimestamp = System.currentTimeMillis() - 8000L
             ),
@@ -169,6 +169,136 @@ class SoundscapeRepository(private val context: Context) {
                 audioResId = R.raw.espresso,
                 coverResId = R.drawable.img6,
                 addedTimestamp = System.currentTimeMillis() - 1500000L
+            ),
+            Song(
+                id = "songs1",
+                title = "Mask Off",
+                artist = "Future",
+                album = "Future",
+                favorite = false,
+                audioResId = R.raw.mask_off,
+                coverResId = R.drawable.maskoffimg,
+                addedTimestamp = System.currentTimeMillis() - 1600000L
+            ),
+            Song(
+                id = "songs2",
+                title = "Passionfruit",
+                artist = "Drake",
+                album = "More Life",
+                favorite = false,
+                audioResId = R.raw.passionfruit,
+                coverResId = R.drawable.passionfruitimg,
+                addedTimestamp = System.currentTimeMillis() - 1700000L
+            ),
+            Song(
+                id = "songs3",
+                title = "Starboy",
+                artist = "The Weeknd",
+                album = "Starboy",
+                favorite = false,
+                audioResId = R.raw.starboy,
+                coverResId = R.drawable.starboyimg,
+                addedTimestamp = System.currentTimeMillis() - 1800000L
+            ),
+            Song(
+                id = "songs4",
+                title = "The Hills",
+                artist = "The Weeknd",
+                album = "Beauty Behind the Madness",
+                favorite = false,
+                audioResId = R.raw.the_hills,
+                coverResId = R.drawable.thehillsimg,
+                addedTimestamp = System.currentTimeMillis() - 1900000L
+            ),
+            Song(
+                id = "songs5",
+                title = "SICKO MODE",
+                artist = "Travis Scott",
+                album = "ASTROWORLD",
+                favorite = false,
+                audioResId = R.raw.sicko_mode,
+                coverResId = R.drawable.sickomodeimg,
+                addedTimestamp = System.currentTimeMillis() - 2000000L
+            ),
+            Song(
+                id = "songs6",
+                title = "goosebumps",
+                artist = "Travis Scott",
+                album = "Birds in the Trap Sing McKnight",
+                favorite = false,
+                audioResId = R.raw.goosebumps,
+                coverResId = R.drawable.goosebumpsimg,
+                addedTimestamp = System.currentTimeMillis() - 2100000L
+            ),
+            Song(
+                id = "songs7",
+                title = "Money Trees",
+                artist = "Kendrick Lamar",
+                album = "good kid, m.A.A.d city",
+                favorite = false,
+                audioResId = R.raw.money_trees,
+                coverResId = R.drawable.moneytreesimg,
+                addedTimestamp = System.currentTimeMillis() - 2200000L
+            ),
+            Song(
+                id = "songs8",
+                title = "Kill Bill",
+                artist = "SZA",
+                album = "SOS",
+                favorite = false,
+                audioResId = R.raw.kill_bill,
+                coverResId = R.drawable.killbillimg,
+                addedTimestamp = System.currentTimeMillis() - 2300000L
+            ),
+            Song(
+                id = "songs9",
+                title = "Recognize",
+                artist = "PARTYNEXTDOOR",
+                album = "PARTYNEXTDOOR TWO",
+                favorite = false,
+                audioResId = R.raw.recognize,
+                coverResId = R.drawable.recognizeimg,
+                addedTimestamp = System.currentTimeMillis() - 2400000L
+            ),
+            Song(
+                id = "songs10",
+                title = "Nights",
+                artist = "Frank Ocean",
+                album = "Blonde",
+                favorite = false,
+                audioResId = R.raw.nights,
+                coverResId = R.drawable.nightsimg,
+                addedTimestamp = System.currentTimeMillis() - 2500000L
+            ),
+            Song(
+                id = "songs11",
+                title = "Stronger",
+                artist = "Kanye West",
+                album = "Graduation",
+                favorite = false,
+                audioResId = R.raw.stronger,
+                coverResId = R.drawable.graduationimg,
+                addedTimestamp = System.currentTimeMillis() - 2600000L
+            ),
+            Song(
+                id = "songs12",
+                title = "Flashing Lights",
+                artist = "Kanye West",
+                album = "Graduation",
+                favorite = false,
+                audioResId = R.raw.flashing_lights,
+                coverResId = R.drawable.graduationimg,
+                addedTimestamp = System.currentTimeMillis() - 2700000L
+            ),
+            Song(
+                id = "songs13",
+                title = "No Role Modelz",
+                artist = "J. Cole",
+                album = "2014 Forest Hills Drive",
+                favorite = false,
+                audioResId = R.raw.no_role_modelz,
+                coverResId = R.drawable.noreolmodelzimg,
+                addedTimestamp = System.currentTimeMillis() - 2800000L
             )
         )
 
