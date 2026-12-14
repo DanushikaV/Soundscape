@@ -37,8 +37,7 @@ fun HelpSupportScreen(
 
     val faqs = listOf(
         "How do I search for music?" to "Tap the 'SEARCH' tab on the bottom bar, type a song title, artist, or album, or browse music categories (such as Pop, Indie, R&B, Acoustic, and Chill) to find your favorite tracks instantly.",
-        "Where do the album cover arts come from?" to "Every track in your library features custom high-resolution album cover art displayed both in song lists and on the immersive Now Playing screen.",
-        "Can I listen to songs offline?" to "Yes! Songs with local file URIs or cached stream URLs can be played anytime. High-quality audio streaming is supported for remote tracks.",
+        "Can I listen to songs offline?" to "Yes! Offline playback and downloading are available if you have a Premium Membership.",
         "How do I create a playlist?" to "Go to 'YOU' (Profile) -> 'My Playlists', tap the '+' icon in the header, fill in the playlist details, and save your new playlist.",
         "Is my data stored remotely?" to "No. All profile edits, playlists, history logs, and preferences remain privately stored on your device."
     )

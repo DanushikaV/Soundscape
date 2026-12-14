@@ -453,7 +453,7 @@ class SoundscapeRepository(private val context: Context) {
     suspend fun toggleFavorite(songId: String) {
         context.dataStore.edit { prefs ->
             val json = prefs[KEY_SONGS]
-            val currentSongs: List<Song> = if (json.isNullOrBlank()) {
+            val loadedSongs = if (json.isNullOrBlank()) {
                 DEFAULT_SONGS
             } else {
                 try {
@@ -461,6 +461,35 @@ class SoundscapeRepository(private val context: Context) {
                     gson.fromJson(json, type) ?: DEFAULT_SONGS
                 } catch (e: Exception) {
                     DEFAULT_SONGS
+                }
+            }
+
+            val currentSongs = mutableListOf<Song>()
+            val processedIds = mutableSetOf<String>()
+
+            DEFAULT_SONGS.forEach { defaultSong ->
+                val existing = loadedSongs.find {
+                    it.id == defaultSong.id || it.title.equals(defaultSong.title, ignoreCase = true)
+                }
+                if (existing != null) {
+                    currentSongs.add(
+                        defaultSong.copy(
+                            favorite = existing.favorite,
+                            coverResId = defaultSong.coverResId ?: existing.coverResId,
+                            audioResId = defaultSong.audioResId ?: existing.audioResId
+                        )
+                    )
+                    processedIds.add(existing.id)
+                    processedIds.add(defaultSong.id)
+                } else {
+                    currentSongs.add(defaultSong)
+                    processedIds.add(defaultSong.id)
+                }
+            }
+
+            loadedSongs.forEach { song ->
+                if (!processedIds.contains(song.id)) {
+                    currentSongs.add(song)
                 }
             }
 
