@@ -64,9 +64,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // Detailed history songs with song metadata
     val historySongs: StateFlow<List<Pair<HistoryEntry, Song>>> = combine(historyEntries, songs) { historyList, songList ->
-        val songMap = songList.associateBy { it.id }
+        val userMap = songList.associateBy { it.id }
+        val catalogMap = SoundscapeRepository.DEFAULT_SONGS.associateBy { it.id }
         historyList.mapNotNull { entry ->
-            songMap[entry.songId]?.let { song -> Pair(entry, song) }
+            val song = userMap[entry.songId] ?: catalogMap[entry.songId]
+            song?.let { Pair(entry, it) }
         }
     }.stateIn(
         scope = viewModelScope,

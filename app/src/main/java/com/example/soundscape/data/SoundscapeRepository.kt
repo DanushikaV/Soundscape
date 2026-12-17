@@ -654,7 +654,7 @@ class SoundscapeRepository(private val context: Context) {
     }
 
     val isLoggedInFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
-        prefs[KEY_IS_LOGGED_IN] ?: true
+        prefs[KEY_IS_LOGGED_IN] ?: false
     }
 
     suspend fun setLoggedIn(loggedIn: Boolean) {
