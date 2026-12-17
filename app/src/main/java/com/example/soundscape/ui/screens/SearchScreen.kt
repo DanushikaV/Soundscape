@@ -44,12 +44,10 @@ fun SearchScreen(
         } else {
             songs.filter { song ->
                 if (searchQuery.equals("R&B", ignoreCase = true)) {
-                    song.artist.contains("Gemini", ignoreCase = true) ||
-                            song.artist.contains("Lauv", ignoreCase = true) ||
-                            song.artist.contains("Keenan Te", ignoreCase = true) ||
-                            song.title.contains("R&B", ignoreCase = true)
+                    song.genre.equals("R&B", ignoreCase = true) || song.genre.equals("Hip-Hop", ignoreCase = true)
                 } else {
-                    song.title.contains(searchQuery, ignoreCase = true) ||
+                    song.genre.equals(searchQuery, ignoreCase = true) ||
+                            song.title.contains(searchQuery, ignoreCase = true) ||
                             song.artist.contains(searchQuery, ignoreCase = true) ||
                             song.album.contains(searchQuery, ignoreCase = true)
                 }

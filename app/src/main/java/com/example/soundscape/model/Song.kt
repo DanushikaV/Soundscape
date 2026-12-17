@@ -7,6 +7,7 @@ data class Song(
     val title: String,
     val artist: String,
     val album: String,
+    val genre: String = "Pop",
     val favorite: Boolean = false,
     val audioResId: Int? = null,
     val coverResId: Int? = null,
