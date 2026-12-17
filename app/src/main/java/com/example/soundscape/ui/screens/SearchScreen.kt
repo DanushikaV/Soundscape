@@ -28,9 +28,11 @@ import com.example.soundscape.ui.theme.*
 @Composable
 fun SearchScreen(
     songs: List<Song>,
+    userLibrarySongs: List<Song>,
     currentSong: Song?,
     isPlaying: Boolean,
     onPlaySong: (Song, List<Song>) -> Unit,
+    onToggleLibrary: (Song, Boolean) -> Unit,
     onFavoriteClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -162,10 +164,13 @@ fun SearchScreen(
                 ) {
                     items(filteredSongs) { song ->
                         val isPlayingThis = currentSong?.id == song.id && isPlaying
+                        val isInLibrary = userLibrarySongs.any { it.id == song.id }
                         SongItem(
                             song = song,
                             isPlayingThisSong = isPlayingThis,
+                            isInLibrary = isInLibrary,
                             onPlayClick = { onPlaySong(song, filteredSongs) },
+                            onAddToLibraryClick = { onToggleLibrary(song, isInLibrary) },
                             onFavoriteClick = { onFavoriteClick(song.id) }
                         )
                     }

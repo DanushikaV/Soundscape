@@ -23,6 +23,7 @@ fun LibraryScreen(
     currentSong: Song?,
     isPlaying: Boolean,
     onPlaySong: (Song, List<Song>) -> Unit,
+    onToggleLibrary: (Song, Boolean) -> Unit,
     onFavoriteClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -64,7 +65,9 @@ fun LibraryScreen(
             SongItem(
                 song = song,
                 isPlayingThisSong = isPlayingThis,
+                isInLibrary = true,
                 onPlayClick = { onPlaySong(song, filtered) },
+                onAddToLibraryClick = { onToggleLibrary(song, true) },
                 onFavoriteClick = { onFavoriteClick(song.id) }
             )
             Spacer(Modifier.height(9.dp))

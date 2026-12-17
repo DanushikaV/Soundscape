@@ -3,15 +3,21 @@ package com.example.soundscape.ui.screens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Shuffle
@@ -23,13 +29,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.soundscape.model.Playlist
 import com.example.soundscape.model.Song
+import com.example.soundscape.ui.components.*
 import com.example.soundscape.ui.theme.*
 import java.util.concurrent.TimeUnit
 
@@ -38,6 +47,7 @@ import java.util.concurrent.TimeUnit
 fun NowPlayingScreen(
     currentSong: Song?,
     songs: List<Song> = emptyList(),
+    playlists: List<Playlist> = emptyList(),
     isPlaying: Boolean,
     currentPositionMs: Long,
     durationMs: Long,
@@ -48,6 +58,8 @@ fun NowPlayingScreen(
     onNext: () -> Unit,
     onSeekTo: (Long) -> Unit,
     onToggleFavorite: (String) -> Unit,
+    onToggleSongInPlaylist: (String, String) -> Unit,
+    onCreatePlaylist: (String, String) -> Unit,
     onToggleShuffle: () -> Unit,
     onToggleRepeat: () -> Unit,
     onCollapse: () -> Unit,
@@ -59,11 +71,25 @@ fun NowPlayingScreen(
 
     var sliderPosition by remember { mutableFloatStateOf(0f) }
     var isUserDragging by remember { mutableStateOf(false) }
+    var showPlaylistDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(currentPositionMs, durationMs) {
         if (!isUserDragging && durationMs > 0) {
             sliderPosition = (currentPositionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
         }
+    }
+
+    if (showPlaylistDialog) {
+        PlaylistPickerDialog(
+            playlists = playlists,
+            songId = activeSong.id,
+            songTitle = activeSong.title,
+            onTogglePlaylist = { playlistId ->
+                onToggleSongInPlaylist(playlistId, activeSong.id)
+            },
+            onCreatePlaylist = onCreatePlaylist,
+            onDismiss = { showPlaylistDialog = false }
+        )
     }
 
     Surface(
@@ -173,7 +199,7 @@ fun NowPlayingScreen(
 
             Spacer(Modifier.height(20.dp))
 
-            // Song Information & Favorite Toggle
+            // Song Information & Actions
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -197,13 +223,24 @@ fun NowPlayingScreen(
                     )
                 }
 
-                IconButton(onClick = { onToggleFavorite(activeSong.id) }) {
-                    Icon(
-                        if (activeSong.favorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = "Favorite",
-                        tint = if (activeSong.favorite) Rose else Muted,
-                        modifier = Modifier.size(28.dp)
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { showPlaylistDialog = true }) {
+                        Icon(
+                            Icons.Default.PlaylistAdd,
+                            contentDescription = "Add to playlist",
+                            tint = DeepWine,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
+
+                    IconButton(onClick = { onToggleFavorite(activeSong.id) }) {
+                        Icon(
+                            if (activeSong.favorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            contentDescription = "Favorite",
+                            tint = if (activeSong.favorite) Rose else Muted,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
                 }
             }
 
@@ -318,6 +355,134 @@ fun NowPlayingScreen(
             }
         }
     }
+}
+
+@Composable
+fun PlaylistPickerDialog(
+    playlists: List<Playlist>,
+    songId: String,
+    songTitle: String,
+    onTogglePlaylist: (String) -> Unit,
+    onCreatePlaylist: (String, String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var showNewForm by remember { mutableStateOf(false) }
+    var playlistName by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Paper,
+        title = {
+            Text(
+                "Add to Playlist",
+                color = DeepWine,
+                fontFamily = FontFamily.Serif,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    "Choose a collection for “$songTitle”:",
+                    color = Muted,
+                    fontSize = 12.sp
+                )
+                Spacer(Modifier.height(12.dp))
+
+                if (playlists.isNotEmpty()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 220.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        playlists.forEach { playlist ->
+                            val inPlaylist = playlist.songIds.contains(songId)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(if (inPlaylist) Wine.copy(alpha = 0.15f) else Parchment)
+                                    .border(1.dp, if (inPlaylist) Wine else Line, RoundedCornerShape(8.dp))
+                                    .clickable { onTogglePlaylist(playlist.id) }
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(playlist.name, color = DeepWine, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("${playlist.songIds.size} tracks", color = Muted, fontSize = 10.sp)
+                                }
+                                Icon(
+                                    if (inPlaylist) Icons.Default.Check else Icons.Default.Add,
+                                    contentDescription = null,
+                                    tint = if (inPlaylist) Wine else Muted,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                } else {
+                    Text(
+                        "No playlists yet. Create one below!",
+                        color = Rose,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
+
+                if (!showNewForm) {
+                    TextButton(
+                        onClick = { showNewForm = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("+ Create New Playlist", color = Wine, fontWeight = FontWeight.Bold)
+                    }
+                } else {
+                    Spacer(Modifier.height(4.dp))
+                    OutlinedTextField(
+                        value = playlistName,
+                        onValueChange = { playlistName = it },
+                        placeholder = { Text("New playlist name", color = Muted) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = otomeFieldColors()
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = { showNewForm = false }) {
+                            Text("Cancel", color = Muted)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Button(
+                            onClick = {
+                                if (playlistName.isNotBlank()) {
+                                    onCreatePlaylist(playlistName.trim(), "")
+                                    playlistName = ""
+                                    showNewForm = false
+                                }
+                            },
+                            enabled = playlistName.isNotBlank(),
+                            colors = ButtonDefaults.buttonColors(containerColor = Wine)
+                        ) {
+                            Text("Create", color = White)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Done", color = Wine, fontWeight = FontWeight.Bold)
+            }
+        }
+    )
 }
 
 private fun formatTime(ms: Long): String {

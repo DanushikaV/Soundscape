@@ -18,6 +18,7 @@ fun ListeningHistoryScreen(
     currentSong: Song?,
     isPlaying: Boolean,
     onPlaySong: (Song, List<Song>) -> Unit,
+    onToggleLibrary: (Song, Boolean) -> Unit,
     onFavoriteClick: (String) -> Unit,
     onClearHistory: () -> Unit,
     onNavigateBack: () -> Unit,
@@ -62,7 +63,9 @@ fun ListeningHistoryScreen(
             SongItem(
                 song = song,
                 isPlayingThisSong = isPlayingThis,
+                isInLibrary = true,
                 onPlayClick = { onPlaySong(song, historySongs.map { it.second }) },
+                onAddToLibraryClick = { onToggleLibrary(song, true) },
                 onFavoriteClick = { onFavoriteClick(song.id) }
             )
             Spacer(Modifier.height(9.dp))

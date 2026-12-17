@@ -3,6 +3,7 @@ package com.example.soundscape.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -28,8 +29,9 @@ class SoundscapeRepository(private val context: Context) {
         private val KEY_SETTINGS = stringPreferencesKey("app_settings_data")
         private val KEY_PLAYLISTS = stringPreferencesKey("playlists_data")
         private val KEY_HISTORY = stringPreferencesKey("history_data")
+        private val KEY_IS_LOGGED_IN = booleanPreferencesKey("is_logged_in")
 
-        private val DEFAULT_SONGS = listOf(
+        val DEFAULT_SONGS = listOf(
             Song(
                 id = "song_new_1",
                 title = "Know Me",
@@ -115,7 +117,7 @@ class SoundscapeRepository(private val context: Context) {
                 title = "Cruel Summer",
                 artist = "Taylor Swift",
                 album = "Lover",
-                favorite = true,
+                favorite = false,
                 audioResId = R.raw.cruel_summer,
                 coverResId = R.drawable.img1,
                 addedTimestamp = System.currentTimeMillis() - 1000000L
@@ -145,7 +147,7 @@ class SoundscapeRepository(private val context: Context) {
                 title = "Super Shy",
                 artist = "NewJeans",
                 album = "Get Up",
-                favorite = true,
+                favorite = false,
                 audioResId = R.raw.super_shy,
                 coverResId = R.drawable.img4,
                 addedTimestamp = System.currentTimeMillis() - 1300000L
@@ -320,56 +322,27 @@ class SoundscapeRepository(private val context: Context) {
 
     val songsFlow: Flow<List<Song>> = context.dataStore.data.map { prefs ->
         val json = prefs[KEY_SONGS]
-        val loadedSongs = if (json.isNullOrBlank()) {
-            DEFAULT_SONGS
+        if (json.isNullOrBlank()) {
+            emptyList()
         } else {
             try {
                 val type = object : TypeToken<List<Song>>() {}.type
-                gson.fromJson(json, type) ?: DEFAULT_SONGS
+                gson.fromJson(json, type) ?: emptyList()
             } catch (e: Exception) {
-                DEFAULT_SONGS
+                emptyList()
             }
         }
-
-        val updatedSongs = mutableListOf<Song>()
-        val processedIds = mutableSetOf<String>()
-
-        DEFAULT_SONGS.forEach { defaultSong ->
-            val existing = loadedSongs.find {
-                it.id == defaultSong.id || it.title.equals(defaultSong.title, ignoreCase = true)
-            }
-            if (existing != null) {
-                updatedSongs.add(
-                    defaultSong.copy(
-                        favorite = existing.favorite
-                    )
-                )
-                processedIds.add(existing.id)
-                processedIds.add(defaultSong.id)
-            } else {
-                updatedSongs.add(defaultSong)
-                processedIds.add(defaultSong.id)
-            }
-        }
-
-        loadedSongs.forEach { song ->
-            if (!processedIds.contains(song.id)) {
-                updatedSongs.add(song)
-            }
-        }
-
-        updatedSongs
     }
 
     val userProfileFlow: Flow<UserProfile> = context.dataStore.data.map { prefs ->
         val json = prefs[KEY_USER_PROFILE]
         if (json.isNullOrBlank()) {
-            UserProfile()
+            UserProfile(name = "", username = "", email = "", password = "")
         } else {
             try {
-                gson.fromJson(json, UserProfile::class.java) ?: UserProfile()
+                gson.fromJson(json, UserProfile::class.java) ?: UserProfile(name = "", username = "", email = "", password = "")
             } catch (e: Exception) {
-                UserProfile()
+                UserProfile(name = "", username = "", email = "", password = "")
             }
         }
     }
@@ -450,53 +423,47 @@ class SoundscapeRepository(private val context: Context) {
         return added
     }
 
+    suspend fun removeSongFromLibrary(songId: String) {
+        context.dataStore.edit { prefs ->
+            val json = prefs[KEY_SONGS]
+            if (!json.isNullOrBlank()) {
+                try {
+                    val type = object : TypeToken<List<Song>>() {}.type
+                    val current = (gson.fromJson<List<Song>>(json, type) ?: emptyList()).toMutableList()
+                    current.removeAll { it.id == songId }
+                    prefs[KEY_SONGS] = gson.toJson(current)
+                } catch (e: Exception) {
+                    // ignore
+                }
+            }
+        }
+    }
+
     suspend fun toggleFavorite(songId: String) {
         context.dataStore.edit { prefs ->
             val json = prefs[KEY_SONGS]
-            val loadedSongs = if (json.isNullOrBlank()) {
-                DEFAULT_SONGS
+            val currentSongs: MutableList<Song> = if (json.isNullOrBlank()) {
+                mutableListOf()
             } else {
                 try {
                     val type = object : TypeToken<List<Song>>() {}.type
-                    gson.fromJson(json, type) ?: DEFAULT_SONGS
+                    (gson.fromJson<List<Song>>(json, type) ?: mutableListOf()).toMutableList()
                 } catch (e: Exception) {
-                    DEFAULT_SONGS
+                    mutableListOf()
                 }
             }
 
-            val currentSongs = mutableListOf<Song>()
-            val processedIds = mutableSetOf<String>()
-
-            DEFAULT_SONGS.forEach { defaultSong ->
-                val existing = loadedSongs.find {
-                    it.id == defaultSong.id || it.title.equals(defaultSong.title, ignoreCase = true)
-                }
-                if (existing != null) {
-                    currentSongs.add(
-                        defaultSong.copy(
-                            favorite = existing.favorite,
-                            coverResId = defaultSong.coverResId ?: existing.coverResId,
-                            audioResId = defaultSong.audioResId ?: existing.audioResId
-                        )
-                    )
-                    processedIds.add(existing.id)
-                    processedIds.add(defaultSong.id)
-                } else {
-                    currentSongs.add(defaultSong)
-                    processedIds.add(defaultSong.id)
+            val index = currentSongs.indexOfFirst { it.id == songId }
+            if (index >= 0) {
+                val song = currentSongs[index]
+                currentSongs[index] = song.copy(favorite = !song.favorite)
+            } else {
+                val catalogSong = DEFAULT_SONGS.find { it.id == songId }
+                if (catalogSong != null) {
+                    currentSongs.add(0, catalogSong.copy(favorite = true))
                 }
             }
-
-            loadedSongs.forEach { song ->
-                if (!processedIds.contains(song.id)) {
-                    currentSongs.add(song)
-                }
-            }
-
-            val updated = currentSongs.map { song ->
-                if (song.id == songId) song.copy(favorite = !song.favorite) else song
-            }
-            prefs[KEY_SONGS] = gson.toJson(updated)
+            prefs[KEY_SONGS] = gson.toJson(currentSongs)
         }
     }
 
@@ -594,9 +561,108 @@ class SoundscapeRepository(private val context: Context) {
         }
     }
 
+    suspend fun checkEmailAndAuthenticate(
+        email: String,
+        password: String,
+        name: String?,
+        username: String?
+    ): Pair<Boolean, String?> {
+        var success = false
+        var errorMsg: String? = null
+
+        context.dataStore.edit { prefs ->
+            val json = prefs[KEY_USER_PROFILE]
+            val existingProfile = if (json.isNullOrBlank()) {
+                null
+            } else {
+                try {
+                    gson.fromJson(json, UserProfile::class.java)
+                } catch (e: Exception) {
+                    null
+                }
+            }
+
+            val inputEmail = email.trim().lowercase()
+            val storedEmail = existingProfile?.email?.trim()?.lowercase()
+
+            if (storedEmail != null && inputEmail == storedEmail) {
+                if (password == existingProfile.password) {
+                    success = true
+                    prefs[KEY_IS_LOGGED_IN] = true
+                } else {
+                    errorMsg = "Incorrect password or details. Please check your login credentials."
+                }
+            } else {
+                if (!name.isNullOrBlank() && !username.isNullOrBlank() && password.length >= 4) {
+                    val newProfile = UserProfile(
+                        name = name.trim(),
+                        username = if (username.startsWith("@")) username.trim() else "@${username.trim()}",
+                        email = email.trim(),
+                        password = password
+                    )
+                    prefs[KEY_USER_PROFILE] = gson.toJson(newProfile)
+                    prefs[KEY_PLAYLISTS] = gson.toJson(emptyList<Playlist>())
+                    prefs[KEY_HISTORY] = gson.toJson(emptyList<HistoryEntry>())
+
+                    val songJson = prefs[KEY_SONGS]
+                    if (!songJson.isNullOrBlank()) {
+                        try {
+                            val type = object : TypeToken<List<Song>>() {}.type
+                            val songs = gson.fromJson<List<Song>>(songJson, type) ?: emptyList()
+                            val cleanSongs = songs.map { it.copy(favorite = false) }
+                            prefs[KEY_SONGS] = gson.toJson(cleanSongs)
+                        } catch (e: Exception) {
+                            // ignore
+                        }
+                    }
+
+                    prefs[KEY_IS_LOGGED_IN] = true
+                    success = true
+                } else {
+                    errorMsg = "Account not found with this email. Please switch to Sign Up to create a new account."
+                }
+            }
+        }
+        return Pair(success, errorMsg)
+    }
+
+    val isLoggedInFlow: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_IS_LOGGED_IN] ?: true
+    }
+
+    suspend fun setLoggedIn(loggedIn: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_IS_LOGGED_IN] = loggedIn
+        }
+    }
+
+    suspend fun addSongToLibraryIfNeeded(song: Song) {
+        context.dataStore.edit { prefs ->
+            val json = prefs[KEY_SONGS]
+            val current: MutableList<Song> = if (json.isNullOrBlank()) {
+                mutableListOf()
+            } else {
+                try {
+                    val type = object : TypeToken<List<Song>>() {}.type
+                    (gson.fromJson<List<Song>>(json, type) ?: mutableListOf()).toMutableList()
+                } catch (e: Exception) {
+                    mutableListOf()
+                }
+            }
+            if (!current.any { it.id == song.id }) {
+                current.add(0, song)
+                prefs[KEY_SONGS] = gson.toJson(current)
+            }
+        }
+    }
+
     suspend fun resetAccountData() {
         context.dataStore.edit { prefs ->
-            prefs.clear()
+            prefs.remove(KEY_USER_PROFILE)
+            prefs.remove(KEY_PLAYLISTS)
+            prefs.remove(KEY_HISTORY)
+            prefs.remove(KEY_SONGS)
+            prefs[KEY_IS_LOGGED_IN] = false
         }
     }
 }

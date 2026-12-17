@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
@@ -32,7 +34,9 @@ import com.example.soundscape.ui.theme.*
 fun SongItem(
     song: Song,
     isPlayingThisSong: Boolean = false,
+    isInLibrary: Boolean = false,
     onPlayClick: () -> Unit = {},
+    onAddToLibraryClick: () -> Unit = {},
     onFavoriteClick: () -> Unit = {}
 ) {
     Row(
@@ -96,6 +100,15 @@ fun SongItem(
                 color = Muted,
                 fontSize = 10.sp,
                 maxLines = 1
+            )
+        }
+
+        IconButton(onClick = onAddToLibraryClick) {
+            Icon(
+                if (isInLibrary) Icons.Default.Check else Icons.Default.Add,
+                contentDescription = if (isInLibrary) "Remove from library" else "Add to library",
+                tint = if (isInLibrary) Gold else Muted,
+                modifier = Modifier.size(20.dp)
             )
         }
 

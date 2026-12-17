@@ -35,6 +35,7 @@ fun PlaylistsScreen(
     isPlaying: Boolean,
     onCreatePlaylist: (String, String) -> Unit,
     onPlaySong: (Song, List<Song>) -> Unit,
+    onToggleLibrary: (Song, Boolean) -> Unit,
     onFavoriteClick: (String) -> Unit,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
@@ -166,7 +167,9 @@ fun PlaylistsScreen(
                                 SongItem(
                                     song = song,
                                     isPlayingThisSong = isPlayingThis,
+                                    isInLibrary = true,
                                     onPlayClick = { onPlaySong(song, playlistSongs) },
+                                    onAddToLibraryClick = { onToggleLibrary(song, true) },
                                     onFavoriteClick = { onFavoriteClick(song.id) }
                                 )
                                 Spacer(Modifier.height(6.dp))

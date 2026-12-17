@@ -33,6 +33,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun SoundscapeApp(viewModel: MainViewModel = viewModel()) {
+    val isLoggedIn by viewModel.isLoggedIn.collectAsState()
     val currentScreen by viewModel.currentScreen.collectAsState()
     val songs by viewModel.songs.collectAsState()
     val userProfile by viewModel.userProfile.collectAsState()
@@ -50,6 +51,13 @@ fun SoundscapeApp(viewModel: MainViewModel = viewModel()) {
 
     LaunchedEffect(appSettings.isDarkMode) {
         updateThemeMode(appSettings.isDarkMode)
+    }
+
+    if (!isLoggedIn) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            LoginScreen(onAuthenticate = viewModel::authenticateOrRegister)
+        }
+        return
     }
 
     if (isNowPlayingExpanded) {
@@ -87,6 +95,7 @@ fun SoundscapeApp(viewModel: MainViewModel = viewModel()) {
                     currentSong = currentSong,
                     isPlaying = isPlaying,
                     onPlaySong = viewModel::playSong,
+                    onToggleLibrary = viewModel::toggleLibraryStatus,
                     onFavoriteClick = viewModel::toggleFavorite,
                     onNavigateToFavorites = { viewModel.navigateTo("Favorites") },
                     onNavigateToLibrary = { viewModel.navigateTo("Library") },
@@ -97,6 +106,7 @@ fun SoundscapeApp(viewModel: MainViewModel = viewModel()) {
                     currentSong = currentSong,
                     isPlaying = isPlaying,
                     onPlaySong = viewModel::playSong,
+                    onToggleLibrary = viewModel::toggleLibraryStatus,
                     onFavoriteClick = viewModel::toggleFavorite,
                     modifier = modifier
                 )
@@ -105,14 +115,17 @@ fun SoundscapeApp(viewModel: MainViewModel = viewModel()) {
                     currentSong = currentSong,
                     isPlaying = isPlaying,
                     onPlaySong = viewModel::playSong,
+                    onToggleLibrary = viewModel::toggleLibraryStatus,
                     onFavoriteClick = viewModel::toggleFavorite,
                     modifier = modifier
                 )
                 "Search" -> SearchScreen(
-                    songs = songs,
+                    songs = viewModel.catalogSongs,
+                    userLibrarySongs = songs,
                     currentSong = currentSong,
                     isPlaying = isPlaying,
                     onPlaySong = viewModel::playSong,
+                    onToggleLibrary = viewModel::toggleLibraryStatus,
                     onFavoriteClick = viewModel::toggleFavorite,
                     modifier = modifier
                 )
@@ -149,6 +162,7 @@ fun SoundscapeApp(viewModel: MainViewModel = viewModel()) {
                     currentSong = currentSong,
                     isPlaying = isPlaying,
                     onPlaySong = viewModel::playSong,
+                    onToggleLibrary = viewModel::toggleLibraryStatus,
                     onFavoriteClick = viewModel::toggleFavorite,
                     onClearHistory = viewModel::clearListeningHistory,
                     onNavigateBack = { viewModel.navigateTo("Profile") },
@@ -161,6 +175,7 @@ fun SoundscapeApp(viewModel: MainViewModel = viewModel()) {
                     isPlaying = isPlaying,
                     onCreatePlaylist = viewModel::createPlaylist,
                     onPlaySong = viewModel::playSong,
+                    onToggleLibrary = viewModel::toggleLibraryStatus,
                     onFavoriteClick = viewModel::toggleFavorite,
                     onNavigateBack = { viewModel.navigateTo("Profile") },
                     modifier = modifier
@@ -186,6 +201,7 @@ fun SoundscapeApp(viewModel: MainViewModel = viewModel()) {
             NowPlayingScreen(
                 currentSong = currentSong,
                 songs = songs,
+                playlists = playlists,
                 isPlaying = isPlaying,
                 currentPositionMs = currentPositionMs,
                 durationMs = durationMs,
@@ -196,6 +212,8 @@ fun SoundscapeApp(viewModel: MainViewModel = viewModel()) {
                 onNext = viewModel::playNext,
                 onSeekTo = viewModel::seekTo,
                 onToggleFavorite = viewModel::toggleFavorite,
+                onToggleSongInPlaylist = viewModel::toggleSongInPlaylist,
+                onCreatePlaylist = viewModel::createPlaylist,
                 onToggleShuffle = viewModel::toggleShuffle,
                 onToggleRepeat = viewModel::toggleRepeat,
                 onCollapse = viewModel::collapseNowPlaying

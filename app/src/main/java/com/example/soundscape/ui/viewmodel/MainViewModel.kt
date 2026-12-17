@@ -26,6 +26,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val currentScreen = MutableStateFlow("Home")
     val isNowPlayingExpanded = MutableStateFlow(false)
 
+    val isLoggedIn: StateFlow<Boolean> = repository.isLoggedInFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = true
+    )
+
     val songs: StateFlow<List<Song>> = repository.songsFlow.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -103,6 +109,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         isNowPlayingExpanded.value = false
     }
 
+    val catalogSongs: List<Song> = SoundscapeRepository.DEFAULT_SONGS
+
+    fun toggleLibraryStatus(song: Song, isInLibrary: Boolean) {
+        viewModelScope.launch {
+            if (isInLibrary) {
+                repository.removeSongFromLibrary(song.id)
+            } else {
+                repository.addSongToLibraryIfNeeded(song)
+            }
+        }
+    }
+
     fun toggleFavorite(songId: String) {
         viewModelScope.launch {
             repository.toggleFavorite(songId)
@@ -110,7 +128,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun playSong(song: Song, queue: List<Song> = emptyList()) {
-        val playQueue = if (queue.isNotEmpty()) queue else songs.value
+        val playQueue = if (queue.isNotEmpty()) queue else (if (songs.value.isNotEmpty()) songs.value else listOf(song))
         playerManager.playSong(song, playQueue)
     }
 
@@ -215,8 +233,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun authenticateOrRegister(
+        email: String,
+        password: String,
+        name: String?,
+        username: String?,
+        onResult: (Boolean, String?) -> Unit
+    ) {
+        viewModelScope.launch {
+            val (success, error) = repository.checkEmailAndAuthenticate(email, password, name, username)
+            if (success) {
+                currentScreen.value = "Home"
+            }
+            onResult(success, error)
+        }
+    }
+
     fun logout() {
         viewModelScope.launch {
+            repository.setLoggedIn(false)
             currentScreen.value = "Home"
         }
     }
